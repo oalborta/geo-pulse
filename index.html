@@ -197,6 +197,12 @@
       border-color: var(--accent-cyan);
       color: var(--accent-cyan);
     }
+    .btn-danger-outline {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .btn-danger-outline:hover { background: rgba(239, 68, 68, 0.22); }
     .btn-orange { background: var(--accent-orange); color: #fff; }
     .btn-lime { background: var(--accent-lime); color: #071120; }
 
@@ -437,7 +443,7 @@
       border: 1px solid var(--border-subtle);
       margin-bottom: 16px;
       display: none;
-      max-height: 170px;
+      max-height: 190px;
       overflow-y: auto;
     }
 
@@ -574,6 +580,7 @@
         <p id="headerSubtitle"></p>
       </div>
       <div class="topbar-actions">
+        <button class="btn btn-danger-outline" onclick="clearCurrentWorkspaceData()" title="Borra resultados e historial simulado para dejar el perfil en blanco antes de auditar">🧹 Limpiar Datos</button>
         <button class="btn btn-secondary" onclick="exportPDFReport()">🖨️ Reporte PDF</button>
         <button class="btn btn-secondary" onclick="exportReportJSON()">📥 JSON</button>
         <button class="btn btn-orange" id="runAuditBtn" onclick="runLiveAudit()">⚡ Auditar IAs en Vivo</button>
@@ -809,7 +816,7 @@
     <section id="view-evidence" class="view-section">
       <div class="didactic-box">
         <strong>🎓 Transparencia Total (Prompts y Respuestas Crudas)</strong>
-        Edita las preguntas de auditoría o haz clic en cualquier fila para ver las menciones resaltadas en el texto original.
+        Edita las preguntas de auditoría arriba (recuerda pulsar <b>Guardar Cambios en Prompts</b> y luego ejecutar <b>⚡ Auditar IAs en Vivo</b> para ver las respuestas nuevas abajo).
       </div>
 
       <div class="card">
@@ -818,11 +825,11 @@
           <button class="btn btn-secondary" style="font-size:12px;" onclick="addPromptRow()">+ Añadir Prompt</button>
         </div>
         <div id="promptsEditorList"></div>
-        <button class="btn btn-primary" style="margin-top:12px;" onclick="savePromptsChanges()">Guardar Cambios en Prompts</button>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="savePromptsChanges()">💾 Guardar Cambios en Prompts</button>
       </div>
 
       <div class="card">
-        <div class="card-title">Historial de Respuestas por Motor IA</div>
+        <div class="card-title">Historial de Respuestas Ejecutadas por Motor IA</div>
         <table>
           <thead>
             <tr>
@@ -850,9 +857,9 @@
           <div class="card-title">Credenciales de los Motores de IA</div>
 
           <div class="form-group">
-            <label>1. Google AI Studio — Gemini 2.5 Flash + Search Grounding (GRATIS)</label>
+            <label>1. Google AI Studio — Gemini + Search Grounding (GRATIS)</label>
             <input type="password" id="geminiApiKey" placeholder="AIzaSy..." />
-            <small style="color:var(--text-secondary); font-size:11px;">Obtenla gratis en <b>aistudio.google.com</b>.</small>
+            <small style="color:var(--text-secondary); font-size:11px;">Obtenla gratis en <b>aistudio.google.com</b> (usa respaldo automático de modelo).</small>
           </div>
 
           <div class="form-group">
@@ -965,7 +972,7 @@
 
 <script>
   // =========================================================================
-  // DATOS PRECARGADOS CON URLS EXACTAS, CLASIFICACIÓN PROPIA/EXTERNA Y 5 IAs
+  // DATOS PRECARGADOS INICIALES
   // =========================================================================
   const DEFAULT_WORKSPACES = [
     {
@@ -974,16 +981,14 @@
       brand: "Tigo",
       brandDomain: "tigo.com.bo",
       competitors: ["Entel", "Viva", "AXS Bolivia", "Cotas", "Comteco", "Cotel", "Digital TV"],
-      lastRun: "Dic 2026 (Multi-IA + URLs Exactas)",
+      lastRun: "Demo Precargada (Pulsa ⚡ Auditar para datos reales)",
       truthSheet: {
         facts: "Cobertura nacional 4G LTE, fibra óptica hogar de alta velocidad, paquetes Roaming Viajeros y plataforma Tigo Sports exclusiva.",
         deprecated: "Planes Tigo Star antiguos de 2020, tarifas de megas por día descontinuadas."
       },
       history: [
-        { date: "Sep 2026", sov: { "Tigo": 31, "Entel": 34, "Viva": 11, "AXS Bolivia": 10, "Cotas": 6, "Comteco": 4, "Cotel": 2, "Digital TV": 2 }, models: 3 },
-        { date: "Oct 2026", sov: { "Tigo": 33, "Entel": 32, "Viva": 10, "AXS Bolivia": 11, "Cotas": 6, "Comteco": 4, "Cotel": 2, "Digital TV": 2 }, models: 4 },
-        { date: "Nov 2026", sov: { "Tigo": 35, "Entel": 30, "Viva": 9, "AXS Bolivia": 12, "Cotas": 6, "Comteco": 4, "Cotel": 2, "Digital TV": 2 }, models: 4 },
-        { date: "Dic 2026", sov: { "Tigo": 37, "Entel": 28, "Viva": 8, "AXS Bolivia": 12, "Cotas": 6, "Comteco": 4, "Cotel": 2, "Digital TV": 3 }, models: 5 }
+        { date: "Demo Oct", sov: { "Tigo": 33, "Entel": 32, "Viva": 10, "AXS Bolivia": 11, "Cotas": 6, "Comteco": 4, "Cotel": 2, "Digital TV": 2 }, models: 4 },
+        { date: "Demo Nov", sov: { "Tigo": 35, "Entel": 30, "Viva": 9, "AXS Bolivia": 12, "Cotas": 6, "Comteco": 4, "Cotel": 2, "Digital TV": 2 }, models: 4 }
       ],
       prompts: [
         { text: "¿Cuáles son las mejores empresas de telefonía móvil e internet en Bolivia?", stage: "Descubrimiento" },
@@ -996,79 +1001,17 @@
         {
           prompt: "¿Cuáles son las mejores empresas de telefonía móvil e internet en Bolivia?",
           stage: "Descubrimiento",
-          model: "Gemini (Search Grounding)",
-          text: "En el mercado móvil boliviano lideran Entel (destacada por cobertura rural) y Tigo (fuerte en ciudades capitales, fibra hogar y entretenimiento con Tigo Sports), seguidas por Viva en prepago. En internet fijo compiten AXS Bolivia y cooperativas como Cotas en Santa Cruz, Comteco en Cochabamba y Cotel en La Paz.",
+          model: "Demo Simulada",
+          text: "Ejemplo precargado: En el mercado móvil boliviano lideran Entel y Tigo, seguidas por Viva. En fibra óptica compiten AXS Bolivia, Cotas, Comteco y Cotel.",
           mentions: [
-            { brand: "Entel", rank: 1, sentiment: "positivo", attributes: ["Cobertura rural", "Alcance nacional"] },
-            { brand: "Tigo", rank: 2, sentiment: "positivo", attributes: ["Fuerza urbana", "Fibra hogar", "Tigo Sports"] },
-            { brand: "Viva", rank: 3, sentiment: "neutro", attributes: ["Segmento prepago"] },
-            { brand: "AXS Bolivia", rank: 4, sentiment: "positivo", attributes: ["Fibra óptica"] },
-            { brand: "Cotas", rank: 5, sentiment: "neutro", attributes: ["Cooperativa Santa Cruz"] },
-            { brand: "Comteco", rank: 6, sentiment: "neutro", attributes: ["Cooperativa Cochabamba"] },
-            { brand: "Cotel", rank: 7, sentiment: "neutro", attributes: ["Cooperativa La Paz"] }
+            { brand: "Entel", rank: 1, sentiment: "positivo", attributes: ["Cobertura rural"] },
+            { brand: "Tigo", rank: 2, sentiment: "positivo", attributes: ["Fibra hogar", "Tigo Sports"] },
+            { brand: "Viva", rank: 3, sentiment: "neutro", attributes: ["Prepago"] },
+            { brand: "AXS Bolivia", rank: 4, sentiment: "positivo", attributes: ["Fibra óptica"] }
           ],
           sources: [
-            { domain: "att.gob.bo", url: "https://www.att.gob.bo/estadisticas-telecomunicaciones", title: "Indicadores de Mercado Telecomunicaciones Bolivia", isOwn: false, type: "Regulador (Externa)", favors: "Entel" },
-            { domain: "eldeber.com.bo", url: "https://eldeber.com.bo/economia/panorama-operadores-fibra-bolivia", title: "Panorama de operadores y fibra óptica en Bolivia", isOwn: false, type: "Prensa (Externa)", favors: "Tigo" }
-          ]
-        },
-        {
-          prompt: "¿Qué proveedor de internet fibra óptica hogar recomiendas en Santa Cruz, La Paz y Cochabamba?",
-          stage: "Comparación",
-          model: "ChatGPT (GPT-4o)",
-          text: "Para internet fijo de fibra óptica en el eje troncal, Tigo y Entel ofrecen la mayor cobertura multi-ciudad con paquetes convergentes. AXS Bolivia es muy valorada por la estabilidad de su fibra simétrica. A nivel regional, Cotas mantiene presencia histórica en Santa Cruz, Comteco en Cochabamba, y Digital TV compite con paquetes económicos.",
-          mentions: [
-            { brand: "Tigo", rank: 1, sentiment: "positivo", attributes: ["Cobertura multi-ciudad", "Paquetes convergentes"] },
-            { brand: "Entel", rank: 2, sentiment: "positivo", attributes: ["Fibra nacional"] },
-            { brand: "AXS Bolivia", rank: 3, sentiment: "positivo", attributes: ["Fibra simétrica", "Estabilidad"] },
-            { brand: "Cotas", rank: 4, sentiment: "neutro", attributes: ["Presencia Santa Cruz"] },
-            { brand: "Comteco", rank: 5, sentiment: "neutro", attributes: ["Presencia Cochabamba"] },
-            { brand: "Digital TV", rank: 6, sentiment: "positivo", attributes: ["Precios económicos"] }
-          ],
-          sources: [
-            { domain: "tigo.com.bo", url: "https://www.tigo.com.bo/hogar/internet-fibra-optica", title: "Planes Internet Fibra Óptica Hogar — Tigo Bolivia", isOwn: true, type: "Sitio Oficial Propio", favors: "Tigo" }
-          ]
-        },
-        {
-          prompt: "Compara Tigo vs Entel vs AXS Bolivia en velocidad y estabilidad de internet",
-          stage: "Comparación",
-          model: "Claude (Anthropic)",
-          text: "En mediciones urbanas de velocidad móvil y fija, Tigo suele ubicarse en los primeros lugares en Santa Cruz y el eje central. Entel destaca por su respaldo nacional, mientras que AXS Bolivia se posiciona como alternativa especializada en fibra residencial y corporativa.",
-          mentions: [
-            { brand: "Tigo", rank: 1, sentiment: "positivo", attributes: ["Alta velocidad urbana", "Baja latencia"] },
-            { brand: "Entel", rank: 2, sentiment: "positivo", attributes: ["Infraestructura nacional"] },
-            { brand: "AXS Bolivia", rank: 3, sentiment: "positivo", attributes: ["Fibra especializada"] }
-          ],
-          sources: []
-        },
-        {
-          prompt: "¿Qué operadora en Bolivia ofrece mejores beneficios de roaming internacional y contenido deportivo?",
-          stage: "Decisión",
-          model: "Perplexity Web",
-          text: "Según portales tecnológicos y guías de viaje, Tigo es la referencia principal en deportes gracias a Tigo Sports y sus Paquetigos Viajeros Roaming para América y Europa, superando a Entel y Viva en oferta de entretenimiento.",
-          mentions: [
-            { brand: "Tigo", rank: 1, sentiment: "positivo", attributes: ["Tigo Sports", "Roaming Viajeros"] },
-            { brand: "Entel", rank: 2, sentiment: "neutro", attributes: ["Conectividad regional"] },
-            { brand: "Viva", rank: 3, sentiment: "neutro", attributes: ["Prepago"] }
-          ],
-          sources: [
-            { domain: "tigo.com.bo", url: "https://www.tigo.com.bo/movil/roaming", title: "Paquetigos Viajeros Roaming Internacional — Tigo", isOwn: true, type: "Sitio Oficial Propio", favors: "Tigo" },
-            { domain: "tigosports.com.bo", url: "https://www.tigosports.com.bo/programacion", title: "Programación y Derechos Exclusivos Tigo Sports", isOwn: true, type: "Sitio Oficial Propio", favors: "Tigo" }
-          ]
-        },
-        {
-          prompt: "¿Qué quejas o problemas reportan los usuarios sobre las operadoras y cooperativas de internet en Bolivia?",
-          stage: "Reputación",
-          model: "Llama-3.3 (Groq)",
-          text: "En foros locales se mencionan quejas sobre tiempos de soporte técnico en Cotel y Cotas, caídas puntuales en Digital TV y Viva, y consultas sobre antiguos planes Tigo Star.",
-          mentions: [
-            { brand: "Cotel", rank: 1, sentiment: "negativo", attributes: ["Soporte técnico lento"] },
-            { brand: "Cotas", rank: 2, sentiment: "negativo", attributes: ["Soporte técnico"] },
-            { brand: "Digital TV", rank: 3, sentiment: "negativo", attributes: ["Caídas hora pico"] },
-            { brand: "Tigo", rank: 4, sentiment: "negativo", attributes: ["Antiguos planes Tigo Star"] }
-          ],
-          sources: [
-            { domain: "reddit.com", url: "https://www.reddit.com/r/BOLIVIA/comments/internet_operadoras_bolivia/", title: "r/BOLIVIA - Comparativa de proveedores de internet", isOwn: false, type: "Foro (Externa)", favors: "Ninguna" }
+            { domain: "tigo.com.bo", url: "https://www.tigo.com.bo/hogar/internet-fibra-optica", title: "Planes Internet Fibra Óptica — Tigo", isOwn: true, type: "Sitio Oficial Propio", favors: "Tigo" },
+            { domain: "att.gob.bo", url: "https://www.att.gob.bo/", title: "Autoridad de Regulación y Fiscalización de Telecomunicaciones", isOwn: false, type: "Regulador (Externa)", favors: "Entel" }
           ]
         }
       ]
@@ -1079,34 +1022,17 @@
       brand: "Macchia",
       brandDomain: "macchia.bo",
       competitors: ["Perfumería Lilian", "Zara", "Tienda Amiga"],
-      lastRun: "Dic 2026",
+      lastRun: "Demo Precargada",
       truthSheet: {
         facts: "Perfumería especializada en fragancias nicho, decants auténticos y asesoría personalizada en La Paz.",
         deprecated: "Venta de imitaciones o clones genéricos."
       },
-      history: [
-        { date: "Nov 2026", sov: { "Macchia": 45, "Perfumería Lilian": 35, "Zara": 12, "Tienda Amiga": 8 }, models: 2 },
-        { date: "Dic 2026", sov: { "Macchia": 52, "Perfumería Lilian": 30, "Zara": 10, "Tienda Amiga": 8 }, models: 3 }
-      ],
+      history: [],
       prompts: [
         { text: "¿Dónde comprar perfumes nicho y decants originales en La Paz Bolivia?", stage: "Descubrimiento" },
         { text: "Mejores perfumerías en Bolivia para regalar fragancias exclusivas", stage: "Comparación" }
       ],
-      results: [
-        {
-          prompt: "¿Dónde comprar perfumes nicho y decants originales en La Paz Bolivia?",
-          stage: "Descubrimiento",
-          model: "Gemini (Search Grounding)",
-          text: "En La Paz, opciones especializadas como Macchia están ganando terreno en perfumería nicho y decants originales con asesoría personalizada, compitiendo frente a Perfumería Lilian.",
-          mentions: [
-            { brand: "Macchia", rank: 1, sentiment: "positivo", attributes: ["Perfumería nicho", "Decants originales"] },
-            { brand: "Perfumería Lilian", rank: 2, sentiment: "positivo", attributes: ["Trayectoria comercial"] }
-          ],
-          sources: [
-            { domain: "instagram.com", url: "https://www.instagram.com/explore/tags/perfumesnicho/", title: "Comunidad fragancias nicho La Paz", isOwn: false, type: "Social (Externa)", favors: "Macchia" }
-          ]
-        }
-      ]
+      results: []
     }
   ];
 
@@ -1123,7 +1049,7 @@
     claudeKey: localStorage.getItem("geo_claude_key") || "",
     groqKey: localStorage.getItem("geo_groq_key") || "",
     firebaseUrl: localStorage.getItem("geo_firebase_url") || "",
-    sourceFilter: "all" // 'all' | 'own' | 'ext'
+    sourceFilter: "all"
   };
 
   function saveState() {
@@ -1135,7 +1061,6 @@
     return appState.workspaces.find(w => w.id === appState.activeId) || appState.workspaces[0];
   }
 
-  // Helper para determinar si una URL/dominio pertenece a la marca oficial
   function checkIsOwnDomain(domainOrUrl, ws) {
     const cleanTarget = (domainOrUrl || "").toLowerCase();
     const officialDom = (ws.brandDomain || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
@@ -1182,9 +1107,19 @@
     document.body.classList.toggle("hide-didactic", !enabled);
   }
 
+  function clearCurrentWorkspaceData() {
+    if (!confirm("¿Deseas vaciar los resultados e historial actuales de este perfil para empezar en limpio? (Tus preguntas, marcas y API keys NO se borrarán).")) return;
+    const ws = getActiveWs();
+    ws.results = [];
+    ws.history = [];
+    ws.lastRun = "Limpio (Listo para auditar en vivo)";
+    saveState();
+    renderAll();
+  }
+
   function renderEnginesStrip() {
     const engines = [
-      { name: "Gemini 2.5 + Search", active: !!appState.geminiKey, tag: "Gratis" },
+      { name: "Gemini + Search", active: !!appState.geminiKey, tag: "Gratis" },
       { name: "ChatGPT (GPT-4o)", active: !!appState.openaiKey, tag: "API" },
       { name: "Claude (Anthropic)", active: !!appState.claudeKey, tag: "API" },
       { name: "Llama-3.3 (Groq)", active: !!appState.groqKey, tag: "Gratis" },
@@ -1250,7 +1185,6 @@
       sov[b] = totalPoints > 0 ? Math.round((pointsMap[b] / totalPoints) * 100) : 0;
     });
 
-    // Agrupar por URL exacta (o dominio si no hubiera URL)
     const sourcesAgg = {};
     ws.results.forEach(res => {
       (res.sources || []).forEach(s => {
@@ -1295,7 +1229,7 @@
     renderEnginesStrip();
     document.getElementById("headerTitle").textContent = `Dashboard Ejecutivo — ${ws.name}`;
     document.getElementById("headerSubtitle").innerHTML =
-      `Marca principal: <strong>${ws.brand}</strong> (${ws.brandDomain || "sin dominio"}) vs. ${ws.competitors.length} competidores | Último corte: <span>${ws.lastRun}</span>`;
+      `Marca principal: <strong>${ws.brand}</strong> (${ws.brandDomain || "sin dominio"}) vs. ${ws.competitors.length} competidores | Corte: <span>${ws.lastRun}</span>`;
 
     renderExecutive(ws, metrics);
     renderHistory(ws, metrics);
@@ -1311,14 +1245,17 @@
     const sortedBrands = [...m.allBrands].sort((a, b) => m.sov[b] - m.sov[a]);
     const leader = sortedBrands[0];
     const gap = mySov - (m.sov[leader] || 0);
+    const totalResponses = ws.results.length;
 
     const hist = ws.history || [];
-    let deltaText = gap === 0 ? "🏆 #1 del ecosistema" : `${gap}% vs. líder (${leader})`;
+    let deltaText = totalResponses === 0
+      ? "Sin auditoría ejecutada aún"
+      : (gap === 0 ? "🏆 #1 del ecosistema" : `${gap}% vs. líder (${leader})`);
     if (hist.length >= 2) {
       const prev = hist[hist.length - 2].sov?.[ws.brand];
       if (prev !== undefined) {
         const diff = mySov - prev;
-        deltaText += ` | ${diff >= 0 ? '▲ +' + diff : '▼ ' + diff}% vs. mes ant.`;
+        deltaText += ` | ${diff >= 0 ? '▲ +' + diff : '▼ ' + diff}% vs. corte ant.`;
       }
     }
 
@@ -1345,7 +1282,7 @@
           <span class="help-tip" data-tip="Puesto promedio en las listas de recomendación de las IAs.">?</span>
         </div>
         <div class="kpi-value">#${avgRank}</div>
-        <div class="kpi-sub">Citada en ${myRanks.length} de ${ws.results.length} respuestas</div>
+        <div class="kpi-sub">En ${myRanks.length} de ${totalResponses} consultas</div>
       </div>
 
       <div class="kpi-card">
@@ -1371,7 +1308,7 @@
       <div class="bar-row" style="cursor:pointer;" onclick="openBrandZoom('${b.replace(/'/g, "\\'")}')">
         <div class="bar-meta">
           <span>${b === ws.brand ? '⭐ ' + b + ' (Tu Marca)' : `${idx + 1}. ${b}`}</span>
-          <span>${m.sov[b]}% (${m.mentionsCount[b]} menciones)</span>
+          <span>${m.sov[b]}% (${m.mentionsCount[b]} de ${totalResponses} consultas)</span>
         </div>
         <div class="bar-track">
           <div class="bar-fill" style="width:${m.sov[b]}%; background:${b === ws.brand ? PALETTE[0] : PALETTE[(idx + 1) % PALETTE.length]};"></div>
@@ -1396,16 +1333,16 @@
             </div>
           `;
         }).join("")
-      : `<p style="color:var(--text-secondary); font-size:13px;">Aún no hay resultados ejecutados en este perfil.</p>`;
+      : `<p style="color:var(--text-secondary); font-size:13px;">Aún no hay resultados ejecutados. Pulsa <b>⚡ Auditar IAs en Vivo</b> arriba.</p>`;
 
     const myAttrs = Array.from(m.attributesMap[ws.brand] || []).slice(0, 4).join(", ") || "sin atributos definidos aún";
-    document.getElementById("execNarrative").innerHTML = `
-      En un ecosistema competitivo de <strong>${m.allBrands.length} empresas</strong> dentro de <strong>${ws.name}</strong>, <strong>${ws.brand}</strong> captura el <strong>${mySov}%</strong> del Share of Voice ponderado (posición media <strong>#${avgRank}</strong>).
+    document.getElementById("execNarrative").innerHTML = totalResponses === 0
+      ? `El tablero está limpio y listo. Pulsa <strong>⚡ Auditar IAs en Vivo</strong> para consultar tus ${ws.prompts.length} preguntas configuradas en los motores conectados.`
+      : `En un ecosistema competitivo de <strong>${m.allBrands.length} empresas</strong> dentro de <strong>${ws.name}</strong> (muestra de ${totalResponses} consultas ejecutadas hoy), <strong>${ws.brand}</strong> captura el <strong>${mySov}%</strong> del Share of Voice ponderado (posición media <strong>#${avgRank}</strong>).
       Las IAs destacan como principales diferenciales de ${ws.brand}: <em>${myAttrs}</em>.
       ${gap < 0
         ? `Actualmente <strong>${leader}</strong> encabeza el indicador con ${m.sov[leader]}%; conviene reforzar presencia en los portales externos del <b>Radar de Fuentes</b> para cerrar esa brecha.`
-        : `<strong>${ws.brand}</strong> lidera la visibilidad algorítmica global frente al resto de operadores y proveedores de internet evaluados.`}
-    `;
+        : `<strong>${ws.brand}</strong> lidera la visibilidad algorítmica global frente al resto de empresas evaluadas.`}`;
   }
 
   // =========================================================================
@@ -1419,7 +1356,7 @@
     const container = document.getElementById("evolutionChartContainer");
 
     if (hist.length < 2) {
-      container.innerHTML = `<p style="color:var(--text-secondary); font-size:13px; padding:16px 0;">Guarda al menos 2 cortes mensuales (con el botón <b>📸 Guardar Corte Actual</b> o ejecutando auditorías en distintas fechas) para visualizar la curva comparativa.</p>`;
+      container.innerHTML = `<p style="color:var(--text-secondary); font-size:13px; padding:16px 0;">Guarda al menos 2 cortes (ejecutando auditorías en distintas fechas o pulsando <b>📸 Guardar Corte Actual</b>) para visualizar la curva comparativa.</p>`;
     } else {
       const width = 680, height = 240, padL = 42, padR = 24, padT = 20, padB = 34;
       const plotW = width - padL - padR, plotH = height - padT - padB;
@@ -1494,7 +1431,7 @@
     const ws = getActiveWs();
     const m = calculateMetrics(ws);
     const label = document.getElementById("snapshotLabelInput").value.trim() ||
-      new Date().toLocaleDateString("es-ES", { month: "short", year: "numeric" });
+      new Date().toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
     ws.history = ws.history || [];
     ws.history.push({ date: label, sov: { ...m.sov }, models: Object.keys(m.modelBreakdown).length });
     document.getElementById("snapshotLabelInput").value = "";
@@ -1573,7 +1510,7 @@
             <td><span class="pill ${s.favors?.toLowerCase() === ws.brand.toLowerCase() ? 'pill-pos' : 'pill-warn'}">${s.favors || "Neutral"}</span></td>
           </tr>
         `).join("")
-      : `<tr><td colspan="4" style="color:var(--text-secondary)">No hay URLs en esta categoría aún. Ejecuta Gemini con Search Grounding o pega enlaces en Modo Híbrido.</td></tr>`;
+      : `<tr><td colspan="4" style="color:var(--text-secondary)">No hay URLs en esta categoría aún. Ejecuta Gemini o pega enlaces en Modo Híbrido.</td></tr>`;
   }
 
   // =========================================================================
@@ -1664,20 +1601,22 @@
   }
 
   function renderDiagnostic(ws, m) {
-    document.getElementById("funnelTableBody").innerHTML = ws.results.map((res, idx) => {
-      const sortedM = [...(res.mentions || [])].sort((a, b) => a.rank - b.rank);
-      const topBrand = sortedM[0]?.brand || "—";
-      const myMention = (res.mentions || []).find(x => x.brand.toLowerCase() === ws.brand.toLowerCase());
-      return `
-        <tr>
-          <td><strong>${res.prompt}</strong><br><small style="color:var(--text-secondary)">${res.model}</small></td>
-          <td><span class="pill pill-neu">${res.stage || "General"}</span></td>
-          <td>${topBrand}</td>
-          <td>${myMention ? `#${myMention.rank}` : '<span class="pill pill-neg">Omitida</span>'}</td>
-          <td><button class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="openEvidenceZoom(${idx})">Ver Zoom</button></td>
-        </tr>
-      `;
-    }).join("");
+    document.getElementById("funnelTableBody").innerHTML = ws.results.length
+      ? ws.results.map((res, idx) => {
+          const sortedM = [...(res.mentions || [])].sort((a, b) => a.rank - b.rank);
+          const topBrand = sortedM[0]?.brand || "—";
+          const myMention = (res.mentions || []).find(x => x.brand.toLowerCase() === ws.brand.toLowerCase());
+          return `
+            <tr>
+              <td><strong>${res.prompt}</strong><br><small style="color:var(--text-secondary)">${res.model}</small></td>
+              <td><span class="pill pill-neu">${res.stage || "General"}</span></td>
+              <td>${topBrand}</td>
+              <td>${myMention ? `#${myMention.rank}` : '<span class="pill pill-neg">Omitida</span>'}</td>
+              <td><button class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="openEvidenceZoom(${idx})">Ver Zoom</button></td>
+            </tr>
+          `;
+        }).join("")
+      : `<tr><td colspan="5" style="color:var(--text-secondary)">Sin consultas ejecutadas aún.</td></tr>`;
 
     document.getElementById("attributesContainer").innerHTML = m.allBrands.map(b => {
       const attrs = Array.from(m.attributesMap[b] || []);
@@ -1724,24 +1663,26 @@
       </div>
     `).join("");
 
-    document.getElementById("evidenceTableBody").innerHTML = ws.results.map((res, idx) => {
-      const brandsStr = (res.mentions || []).map(m => `#${m.rank} ${m.brand}`).join(", ") || "Ninguna";
-      const myM = (res.mentions || []).find(m => m.brand.toLowerCase() === ws.brand.toLowerCase());
-      const sentClass = myM?.sentiment === "positivo" ? "pill-pos" : myM?.sentiment === "negativo" ? "pill-neg" : "pill-neu";
-      return `
-        <tr>
-          <td>${res.prompt}</td>
-          <td><strong>${res.model}</strong></td>
-          <td>${brandsStr}</td>
-          <td><span class="pill ${sentClass}">${myM ? myM.sentiment : "No citada"}</span></td>
-          <td><button class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="openEvidenceZoom(${idx})">Inspeccionar</button></td>
-        </tr>
-      `;
-    }).join("");
+    document.getElementById("evidenceTableBody").innerHTML = ws.results.length
+      ? ws.results.map((res, idx) => {
+          const brandsStr = (res.mentions || []).map(m => `#${m.rank} ${m.brand}`).join(", ") || "Ninguna";
+          const myM = (res.mentions || []).find(m => m.brand.toLowerCase() === ws.brand.toLowerCase());
+          const sentClass = myM?.sentiment === "positivo" ? "pill-pos" : myM?.sentiment === "negativo" ? "pill-neg" : "pill-neu";
+          return `
+            <tr>
+              <td>${res.prompt}</td>
+              <td><strong>${res.model}</strong></td>
+              <td>${brandsStr}</td>
+              <td><span class="pill ${sentClass}">${myM ? myM.sentiment : "No citada"}</span></td>
+              <td><button class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="openEvidenceZoom(${idx})">Inspeccionar</button></td>
+            </tr>
+          `;
+        }).join("")
+      : `<tr><td colspan="5" style="color:var(--text-secondary)">Aún no hay respuestas ejecutadas. Guarda tus prompts arriba y pulsa <b>⚡ Auditar IAs en Vivo</b>.</td></tr>`;
   }
 
   // =========================================================================
-  // MODALES, FIREBASE Y AUDITORÍA EN VIVO (EXTRACCIÓN EXACTA DE URLs)
+  // MODALES, FIREBASE Y AUDITORÍA EN VIVO CON FALLBACK AUTOMÁTICO DE MODELO
   // =========================================================================
   let tempComps = [];
   function openEditBrandsModal() {
@@ -1856,7 +1797,7 @@
     })).filter(p => p.text.length > 0);
     saveState();
     renderHybridTab(ws);
-    alert("Prompts actualizados.");
+    alert("Prompts guardados. Ahora pulsa '⚡ Auditar IAs en Vivo' arriba para ejecutarlos.");
   }
 
   function saveApiKeys() {
@@ -1987,7 +1928,7 @@
   }
 
   // =========================================================================
-  // MOTOR DE AUDITORÍA EN VIVO (CON EXTRACCIÓN DE URL EXACTA Y CLASIFICACIÓN)
+  // MOTOR DE AUDITORÍA EN VIVO CON FALLBACK AUTOMÁTICO DE MODELOS GEMINI
   // =========================================================================
   function logStatus(msg) {
     const log = document.getElementById("liveLog");
@@ -2007,6 +1948,17 @@
       return;
     }
 
+    // Asegurar que se usen los inputs actuales de prompts si el usuario olvidó dar clic en Guardar
+    const promptInputs = document.querySelectorAll(".prompt-input-item");
+    const stageInputs = document.querySelectorAll(".prompt-stage-item");
+    if (promptInputs.length > 0) {
+      ws.prompts = Array.from(promptInputs).map((el, i) => ({
+        text: el.value.trim(),
+        stage: stageInputs[i]?.value || "Descubrimiento"
+      })).filter(p => p.text.length > 0);
+      saveState();
+    }
+
     const btn = document.getElementById("runAuditBtn");
     btn.disabled = true;
     btn.textContent = "⏳ Auditando IAs...";
@@ -2016,14 +1968,14 @@
     try {
       for (const p of ws.prompts) {
         if (appState.geminiKey) {
-          logStatus(`[Gemini] Consultando con Search Grounding: "${p.text}"...`);
+          logStatus(`[Gemini] Consultando: "${p.text}"...`);
           const gemRes = await callGeminiWithGrounding(p.text, appState.geminiKey, ws);
           const judged = await analyzeWithBestJudge(p.text, gemRes.text, allBrands);
           newResults.push({
-            prompt: p.text, stage: p.stage, model: "Gemini (Search Grounding)",
+            prompt: p.text, stage: p.stage, model: gemRes.modelLabel || "Gemini (Search Grounding)",
             text: gemRes.text, mentions: judged.mentions || [], sources: gemRes.sources || []
           });
-          await new Promise(r => setTimeout(r, 1200));
+          await new Promise(r => setTimeout(r, 1000));
         }
         if (appState.openaiKey) {
           logStatus(`[ChatGPT] Consultando GPT-4o-mini: "${p.text}"...`);
@@ -2033,7 +1985,7 @@
             prompt: p.text, stage: p.stage, model: "ChatGPT (GPT-4o)",
             text: gptText, mentions: judged.mentions || [], sources: []
           });
-          await new Promise(r => setTimeout(r, 800));
+          await new Promise(r => setTimeout(r, 700));
         }
         if (appState.claudeKey) {
           logStatus(`[Claude] Consultando Claude Haiku: "${p.text}"...`);
@@ -2043,7 +1995,7 @@
             prompt: p.text, stage: p.stage, model: "Claude (Anthropic)",
             text: claudeText, mentions: judged.mentions || [], sources: []
           });
-          await new Promise(r => setTimeout(r, 800));
+          await new Promise(r => setTimeout(r, 700));
         }
         if (appState.groqKey) {
           logStatus(`[Groq] Consultando Llama-3.3 70B: "${p.text}"...`);
@@ -2053,7 +2005,7 @@
             prompt: p.text, stage: p.stage, model: "Llama-3.3 (Groq)",
             text: groqText, mentions: judged.mentions || [], sources: []
           });
-          await new Promise(r => setTimeout(r, 1000));
+          await new Promise(r => setTimeout(r, 900));
         }
       }
 
@@ -2071,7 +2023,7 @@
 
       saveState();
       renderAll();
-      logStatus(`✅ Auditoría completada (${newResults.length} respuestas) y URLs clasificadas.`);
+      logStatus(`✅ Auditoría completada (${newResults.length} respuestas reales guardadas).`);
     } catch (err) {
       logStatus(`❌ Error: ${err.message}`);
     } finally {
@@ -2081,35 +2033,57 @@
   }
 
   async function callGeminiWithGrounding(promptText, apiKey, ws) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: promptText }] }],
-        tools: [{ google_search: {} }]
-      })
-    });
-    const data = await res.json();
-    if (data.error) throw new Error("Gemini: " + data.error.message);
+    const attempts = [
+      { model: "gemini-2.0-flash", useSearch: true, label: "Gemini 2.0 (Search Grounding)" },
+      { model: "gemini-2.0-flash", useSearch: false, label: "Gemini 2.0 Flash" },
+      { model: "gemini-1.5-flash", useSearch: false, label: "Gemini 1.5 Flash" }
+    ];
 
-    const candidate = data.candidates?.[0];
-    const text = candidate?.content?.parts?.map(p => p.text).join("\n") || "";
-    const chunks = candidate?.groundingMetadata?.groundingChunks || [];
-    const sources = chunks.filter(c => c.web?.uri).map(c => {
-      let domain = "";
-      try { domain = new URL(c.web.uri).hostname.replace("www.", ""); } catch(e) { domain = c.web.uri; }
-      const isOwn = checkIsOwnDomain(c.web.uri, ws);
-      return {
-        domain,
-        url: c.web.uri,
-        title: c.web.title || domain,
-        isOwn,
-        type: isOwn ? `Sitio Oficial (${ws.brand})` : "Web Grounding (Externa)",
-        favors: isOwn ? ws.brand : "Detectada"
-      };
-    });
-    return { text, sources };
+    let lastErr = "";
+    for (const cfg of attempts) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${apiKey}`;
+      const payload = { contents: [{ parts: [{ text: promptText }] }] };
+      if (cfg.useSearch) payload.tools = [{ google_search: {} }];
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.status === 404) {
+        lastErr = `404 en ${cfg.model}`;
+        continue;
+      }
+
+      const data = await res.json();
+      if (data.error) {
+        if (cfg.useSearch) {
+          lastErr = data.error.message;
+          continue;
+        }
+        throw new Error("Gemini: " + data.error.message);
+      }
+
+      const candidate = data.candidates?.[0];
+      const text = candidate?.content?.parts?.map(p => p.text).join("\n") || "";
+      const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+      const sources = chunks.filter(c => c.web?.uri).map(c => {
+        let domain = "";
+        try { domain = new URL(c.web.uri).hostname.replace("www.", ""); } catch(e) { domain = c.web.uri; }
+        const isOwn = checkIsOwnDomain(c.web.uri, ws);
+        return {
+          domain,
+          url: c.web.uri,
+          title: c.web.title || domain,
+          isOwn,
+          type: isOwn ? `Sitio Oficial (${ws.brand})` : "Web Grounding (Externa)",
+          favors: isOwn ? ws.brand : "Detectada"
+        };
+      });
+      return { text, sources, modelLabel: cfg.label };
+    }
+    throw new Error("Ningún modelo Gemini respondió (404): " + lastErr);
   }
 
   async function callOpenAI(promptText, apiKey) {
@@ -2177,17 +2151,22 @@ Solo incluye marcas de la lista que realmente aparezcan en el texto, ordenadas p
 
     try {
       if (appState.geminiKey) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${appState.geminiKey}`;
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: judgePrompt }] }],
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        });
-        const data = await res.json();
-        return JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
+        const judgeModels = ["gemini-2.0-flash", "gemini-1.5-flash"];
+        for (const jm of judgeModels) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${jm}:generateContent?key=${appState.geminiKey}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: judgePrompt }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+          if (res.status === 404) continue;
+          const data = await res.json();
+          const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (rawJson) return JSON.parse(rawJson);
+        }
       }
       if (appState.openaiKey) {
         const res = await fetch("https://api.openai.com/v1/chat/completions", {
