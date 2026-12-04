@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEO Pulse Enterprise — Suite Completa de Share of Voice en IAs</title>
+  <style>
+    :root {
+      --bg-app: #071120;
+      --bg-sidebar: #0b182d;
+      --bg-card: #10213d;
+      --bg-card-alt: #152b4f;
+      --border-subtle: #1f3b68;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent-cyan: #00e5ff;
+      --accent-lime: #a3e635;
+      --accent-orange: #ff6b2b;
+      --accent-danger: #ef4444;
+      --accent-purple: #a855f7;
+      --accent-pink: #ec4899;
+      --accent-teal: #14b8a6;
+      --accent-amber: #f59e0b;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      padding: 22px 16px;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-lime));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #071120;
+      font-size: 18px;
+    }
+
+    .brand-text h1 { font-size: 15.5px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-text span { font-size: 10.5px; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 1px; }
+
+    .workspace-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 18px;
+    }
+
+    .workspace-box label {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .workspace-box select {
+      width: 100%;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-menu { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 10px 12px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover { background: var(--bg-card); color: var(--text-primary); }
+    .nav-btn.active {
+      background: rgba(0, 229, 255, 0.12);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: var(--bg-card-alt);
+      color: var(--text-primary);
+    }
+
+    .didactic-toggle {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: rgba(163, 230, 53, 0.08);
+      border: 1px solid rgba(163, 230, 53, 0.3);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-lime);
+    }
+
+    /* Main */
+    .main {
+      margin-left: 280px;
+      flex: 1;
+      padding: 26px 32px;
+      max-width: calc(100vw - 280px);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-title h2 { font-size: 20px; font-weight: 800; }
+    .topbar-title p { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary { background: var(--accent-cyan); color: #071120; }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-secondary { background: var(--bg-card); border-color: var(--border-subtle); color: var(--text-primary); }
+    .btn-secondary:hover { border-color: var(--accent-cyan); }
+    .btn-secondary.active-filter {
+      background: rgba(0, 229, 255, 0.15);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+    .btn-orange { background: var(--accent-orange); color: #fff; }
+    .btn-lime { background: var(--accent-lime); color: #071120; }
+
+    .engines-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    .engine-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .engine-chip.ready {
+      border-color: var(--accent-lime);
+      color: var(--accent-lime);
+      background: rgba(163, 230, 53, 0.08);
+    }
+
+    .didactic-box {
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.08), rgba(163, 230, 53, 0.06));
+      border-left: 4px solid var(--accent-lime);
+      border-radius: 8px;
+      padding: 13px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+
+    .didactic-box strong {
+      color: var(--accent-lime);
+      display: block;
+      margin-bottom: 3px;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    body.hide-didactic .didactic-box,
+    body.hide-didactic .help-tip { display: none !important; }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .kpi-value { font-size: 27px; font-weight: 800; margin-bottom: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--accent-lime); }
+    .kpi-sub.warn { color: var(--accent-orange); }
+
+    .help-tip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--bg-card-alt);
+      color: var(--accent-cyan);
+      font-size: 10.5px;
+      cursor: help;
+      position: relative;
+    }
+
+    .help-tip:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: 130%;
+      right: 0;
+      width: 240px;
+      background: #040a14;
+      color: #f1f5f9;
+      border: 1px solid var(--accent-cyan);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 400;
+      text-transform: none;
+      z-index: 50;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 1100px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Bars */
+    .bar-row { margin-bottom: 12px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; font-weight: 600; }
+    .bar-track { width: 100%; height: 10px; background: var(--bg-app); border-radius: 99px; overflow: hidden; display: flex; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px 9px; text-align: left; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+    th { color: var(--text-secondary); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .source-link {
+      color: var(--accent-cyan);
+      font-size: 11.5px;
+      text-decoration: underline;
+      word-break: break-all;
+      display: inline-block;
+      margin-top: 3px;
+    }
+    .source-link:hover { color: var(--accent-lime); }
+
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .pill-pos { background: rgba(163, 230, 53, 0.15); color: var(--accent-lime); }
+    .pill-neu { background: rgba(0, 229, 255, 0.15); color: var(--accent-cyan); }
+    .pill-neg { background: rgba(239, 68, 68, 0.18); color: var(--accent-danger); }
+    .pill-warn { background: rgba(255, 107, 43, 0.18); color: var(--accent-orange); }
+
+    /* Forms */
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 5px; }
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%;
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 10, 20, 0.78);
+      display: none;
+      justify-content: flex-end;
+      z-index: 100;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: 600px;
+      max-width: 95vw;
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--accent-cyan);
+      height: 100vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+
+    .response-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 13px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+    }
+
+    .highlight-brand { background: rgba(0, 229, 255, 0.25); color: var(--accent-cyan); padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+    .highlight-comp { background: rgba(255, 107, 43, 0.25); color: var(--accent-orange); padding: 1px 4px; border-radius: 4px; font-weight: 600; }
+
+    .status-log {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: #040a14;
+      color: var(--accent-lime);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+      display: none;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .copiloto-output {
+      background: #040a14;
+      border: 1px solid var(--accent-cyan);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+      margin-top: 12px;
+      color: #e2e8f0;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .brand-tag button { background: none; border: none; color: var(--accent-danger); cursor: pointer; font-weight: 800; }
+
+    /* SVG Evolution Chart */
+    .chart-wrapper { width: 100%; overflow-x: auto; padding-top: 8px; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 12px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    /* =====================================================================
+       ESTILOS DE IMPRESIÓN EJECUTIVA (REPORTE PDF)
+       ===================================================================== */
+    .print-header-only { display: none; }
+
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; display: block !important; }
+      .sidebar, .topbar-actions, .engines-strip, .didactic-box, .help-tip, .btn, .status-log, .source-filter-bar { display: none !important; }
+      .main { margin-left: 0 !important; max-width: 100% !important; padding: 0 !important; }
+      .print-header-only {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 12px;
+        margin-bottom: 18px;
+      }
+      .view-section { display: block !important; page-break-inside: avoid; margin-bottom: 24px; }
+      #view-evidence, #view-hybrid, #view-settings { display: none !important; }
+      .card, .kpi-card {
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .kpi-value { color: #0f172a !important; }
+      .kpi-sub { color: #15803d !important; }
+      .bar-track { background: #e2e8f0 !important; border: 1px solid #cbd5e1; }
+      th, td { border-bottom: 1px solid #cbd5e1 !important; color: #0f172a !important; }
+      p, span, div, h2, h3, a { color: #0f172a !important; }
+      .pill { border: 1px solid #94a3b8 !important; background: #f1f5f9 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">G</div>
+      <div class="brand-text">
+        <h1>GEO PULSE</h1>
+        <span>Enterprise • Multi-IA</span>
+      </div>
+    </div>
+
+    <div class="workspace-box">
+      <label>Industria / Perfil Activo</label>
+      <select id="workspaceSelect" onchange="switchWorkspace(this.value)"></select>
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <button class="btn btn-secondary" style="flex:1; justify-content:center; font-size:11px; padding:6px;" onclick="openEditBrandsModal()">✏️ Marcas</button>
+        <button class="btn btn-secondary" style="flex:1; justify-content:center; font-size:11px; padding:6px;" onclick="openNewWorkspaceModal()">+ Industria</button>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <button class="nav-btn active" onclick="switchView('exec', this)">📊 1. Vista Ejecutiva</button>
+      <button class="nav-btn" onclick="switchView('history', this)">
+        📈 2. Evolución Mensual
+        <span class="nav-badge" id="badgeHistory">0</span>
+      </button>
+      <button class="nav-btn" onclick="switchView('diag', this)">🎯 3. Diagnóstico & Atributos</button>
+      <button class="nav-btn" onclick="switchView('sources', this)">
+        🌐 4. Radar de Fuentes
+        <span class="nav-badge" id="badgeSources">0</span>
+      </button>
+      <button class="nav-btn" onclick="switchView('truth', this)">
+        🛡️ 5. Ficha de Verdad
+        <span class="nav-badge" id="badgeAlerts" style="background:rgba(239,68,68,0.25); color:#ef4444;">0</span>
+      </button>
+      <button class="nav-btn" onclick="switchView('hybrid', this)">📋 6. Modo Híbrido (Perplexity)</button>
+      <button class="nav-btn" onclick="switchView('evidence', this)">🔍 7. Auditoría & Prompts</button>
+      <button class="nav-btn" onclick="switchView('settings', this)">⚙️ 8. APIs & Nube Firebase</button>
+    </nav>
+
+    <div class="didactic-toggle">
+      <span>🎓 Modo Didáctico</span>
+      <input type="checkbox" id="didacticCheckbox" checked onchange="toggleDidactic(this.checked)" style="width:16px; height:16px; cursor:pointer;" />
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <!-- Encabezado exclusivo para exportación PDF -->
+    <div class="print-header-only">
+      <div>
+        <h1 style="font-size:18px; font-weight:900;">REPORTE EJECUTIVO DE VISIBILIDAD EN IAs (GEO)</h1>
+        <p id="printSubtitle" style="font-size:12px;"></p>
+      </div>
+      <div style="text-align:right; font-size:11px;">
+        <strong>GEO Pulse Intelligence</strong><br>
+        Generado: <span id="printDate"></span>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2 id="headerTitle">Dashboard Ejecutivo</h2>
+        <p id="headerSubtitle"></p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary" onclick="exportPDFReport()">🖨️ Reporte PDF</button>
+        <button class="btn btn-secondary" onclick="exportReportJSON()">📥 JSON</button>
+        <button class="btn btn-orange" id="runAuditBtn" onclick="runLiveAudit()">⚡ Auditar IAs en Vivo</button>
+      </div>
+    </header>
+
+    <div class="engines-strip" id="enginesStrip"></div>
+    <div id="liveLog" class="status-log"></div>
+
+    <!-- VIEW 1: EJECUTIVA -->
+    <section id="view-exec" class="view-section active">
+      <div class="didactic-box">
+        <strong>🎓 Lectura Ejecutiva Multi-Marca y Multi-IA</strong>
+        El <b>Share of Voice Ponderado</b> distribuye el 100% de la visibilidad entre todas las empresas configuradas (operadores móviles, fibra óptica y cooperativas), premiando el puesto #1 en cada recomendación. Haz clic en cualquier barra para ver sus citas exactas.
+      </div>
+
+      <div class="kpi-grid" id="kpiContainer"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>Share of Voice Ponderado — Ecosistema Completo</span>
+            <span class="help-tip" data-tip="Participación ponderada según frecuencia y posición en el ranking de recomendación de las IAs.">?</span>
+          </div>
+          <div id="sovBarsContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Comparativa por Cerebro IA (Gemini • ChatGPT • Claude • Llama • Perplexity)</span>
+            <span class="help-tip" data-tip="Muestra qué porcentaje de visibilidad obtiene tu marca dentro de cada motor por separado.">?</span>
+          </div>
+          <div id="modelComparisonContainer"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>💡 Traductor Ejecutivo: Síntesis para Directorio</span>
+          <button class="btn btn-secondary" style="padding:5px 10px; font-size:11px;" onclick="copySummary()">Copiar texto</button>
+        </div>
+        <p id="execNarrative" style="font-size:13.5px; color:#cbd5e1;"></p>
+      </div>
+    </section>
+
+    <!-- VIEW 2: EVOLUCIÓN MENSUAL -->
+    <section id="view-history" class="view-section">
+      <div class="didactic-box">
+        <strong>🎓 Tracking Histórico Mes a Mes</strong>
+        Cada auditoría ejecutada (o guardada manualmente con etiqueta de mes) alimenta esta curva de tendencia. Úsala para demostrar el retorno de tus campañas de relaciones públicas, contenido y SEO/GEO ante gerencia.
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Curva de Evolución — Share of Voice (%) por Periodo</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="text" id="snapshotLabelInput" placeholder="Ej: Ene 2027" style="width:130px; padding:6px 10px; font-size:12px;" />
+            <button class="btn btn-primary" style="padding:6px 12px; font-size:12px;" onclick="saveManualSnapshot()">📸 Guardar Corte Actual</button>
+          </div>
+        </div>
+        <div class="chart-wrapper" id="evolutionChartContainer"></div>
+        <div class="legend-row" id="evolutionLegend"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Registro de Cortes Históricos</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Periodo / Fecha</th>
+              <th>Tu SoV</th>
+              <th>Líder del Corte</th>
+              <th>Motores Evaluados</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 3: DIAGNÓSTICO & ATRIBUTOS -->
+    <section id="view-diag" class="view-section">
+      <div class="didactic-box">
+        <strong>🎓 Zoom de Posicionamiento y Embudo</strong>
+        Compara cómo se comportan tanto los operadores móviles como los proveedores de fibra óptica según la intención de búsqueda del usuario.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Rendimiento por Consulta e Intención</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Consulta / Motor</th>
+                <th>Etapa</th>
+                <th>Líder IA</th>
+                <th>Tu Puesto</th>
+                <th>Zoom</th>
+              </tr>
+            </thead>
+            <tbody id="funnelTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Territorios y Atributos por Empresa</div>
+          <div id="attributesContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: RADAR DE FUENTES (URLs EXACTAS + FILTRO PROPIAS VS EXTERNAS) -->
+    <section id="view-sources" class="view-section">
+      <div class="didactic-box">
+        <strong>🎓 Radar de Fuentes y URLs Exactas (Dónde Alimentar a las IAs)</strong>
+        Muestra las <b>URLs exactas</b> que Gemini (<i>Search Grounding</i>) y Perplexity consultaron en internet para responder. Filtra entre <b>Fuentes Propias</b> (tu dominio oficial, ej. <code>tigo.com.bo</code>) para saber qué páginas internas leen los bots, y <b>Fuentes Externas</b> (prensa, reguladores, foros) para priorizar Relaciones Públicas.
+      </div>
+
+      <div class="kpi-grid" id="sourcesKpiGrid" style="grid-template-columns: repeat(3, 1fr);"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>URLs Exactas Consultadas por las IAs</span>
+            <div class="source-filter-bar" style="display:flex; gap:6px;">
+              <button class="btn btn-secondary active-filter" id="filterAllBtn" style="padding:5px 10px; font-size:11px;" onclick="setSourceFilter('all')">Todas (<span id="countAllSources">0</span>)</button>
+              <button class="btn btn-secondary" id="filterOwnBtn" style="padding:5px 10px; font-size:11px;" onclick="setSourceFilter('own')">🏢 Propias (<span id="countOwnSources">0</span>)</button>
+              <button class="btn btn-secondary" id="filterExtBtn" style="padding:5px 10px; font-size:11px;" onclick="setSourceFilter('ext')">🌍 Externas (<span id="countExtSources">0</span>)</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>URL Exacta & Dominio</th>
+                <th>Clasificación</th>
+                <th>Citas</th>
+                <th>Beneficia a</th>
+              </tr>
+            </thead>
+            <tbody id="sourcesTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🚀 Copiloto GEO: Generador de Antídoto</div>
+          <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">
+            Genera código estructurado (Schema JSON-LD) para tus páginas propias o un pitch de prensa para las fuentes externas donde falta tu marca.
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="generateCopilotAsset('schema')">Generar Schema JSON-LD</button>
+            <button class="btn btn-secondary" onclick="generateCopilotAsset('pitch')">Generar Pitch para Medios</button>
+          </div>
+          <div id="copilotOutput" class="copiloto-output" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: FICHA DE VERDAD -->
+    <section id="view-truth" class="view-section">
+      <div class="didactic-box">
+        <strong>🎓 Control de Alucinaciones y Datos Desactualizados</strong>
+        Cruza automáticamente lo que responden las IAs contra los hechos oficiales vigentes de tu marca.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">📝 Ficha Oficial Vigente de tu Marca</div>
+          <div class="form-group">
+            <label>Dominio Oficial de tu Marca (para clasificar fuentes propias vs. externas)</label>
+            <input type="text" id="truthDomainInput" placeholder="Ej: tigo.com.bo" />
+          </div>
+          <div class="form-group">
+            <label>Datos Oficiales Vigentes (Hechos que las IAs SÍ deben decir)</label>
+            <textarea id="truthFactsInput"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Datos Obsoletos / Prohibidos (Alertar si alguna IA los menciona)</label>
+            <textarea id="truthDeprecatedInput"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="saveTruthSheet()">💾 Guardar Ficha de Verdad</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🚨 Alertas de Precisión Detectadas</div>
+          <div id="truthAlertsContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: MODO HÍBRIDO (PERPLEXITY / WEB GRATIS) -->
+    <section id="view-hybrid" class="view-section">
+      <div class="didactic-box">
+        <strong>🎓 Modo Híbrido: Integra Perplexity, ChatGPT Web o Copilot a Costo $0</strong>
+        ¿Quieres incluir respuestas de <b>Perplexity.ai</b> o de la versión web gratuita de ChatGPT sin pagar sus APIs? Copia cualquiera de tus prompts abajo, pégalo en Perplexity, y trae aquí la respuesta y sus enlaces citados. El <b>Juez Analizador</b> la tabulará dentro de tu dashboard al instante.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">1. Selecciona y Copia un Prompt de tu Industria</div>
+          <div id="hybridPromptsCopyList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">2. Pega la Respuesta Obtenida para Tabular</div>
+          <div class="form-group">
+            <label>Motor Web Consultado</label>
+            <select id="hybridModelSelect">
+              <option value="Perplexity Web">Perplexity Web (Gratis)</option>
+              <option value="ChatGPT Web">ChatGPT Web (Gratis)</option>
+              <option value="Claude Web">Claude Web (Gratis)</option>
+              <option value="Microsoft Copilot">Microsoft Copilot Web</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Prompt Consultado</label>
+            <select id="hybridPromptSelect"></select>
+          </div>
+          <div class="form-group">
+            <label>Respuesta Textual Copiada</label>
+            <textarea id="hybridResponseText" placeholder="Pega aquí la respuesta completa que te dio Perplexity o ChatGPT..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>URLs Exactas Citadas por Perplexity (una por línea)</label>
+            <textarea id="hybridSourcesInput" style="min-height:65px;" placeholder="https://www.tigo.com.bo/movil/roaming&#10;https://eldeber.com.bo/tecnologia/..."></textarea>
+          </div>
+          <button class="btn btn-lime" id="processHybridBtn" onclick="processHybridResponse()">🧠 Analizar e Integrar al Dashboard</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: AUDITORÍA & PROMPTS -->
+    <section id="view-evidence" class="view-section">
+      <div class="didactic-box">
+        <strong>🎓 Transparencia Total (Prompts y Respuestas Crudas)</strong>
+        Edita las preguntas de auditoría o haz clic en cualquier fila para ver las menciones resaltadas en el texto original.
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Batería de Prompts de Auditoría</span>
+          <button class="btn btn-secondary" style="font-size:12px;" onclick="addPromptRow()">+ Añadir Prompt</button>
+        </div>
+        <div id="promptsEditorList"></div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="savePromptsChanges()">Guardar Cambios en Prompts</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Historial de Respuestas por Motor IA</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Prompt</th>
+              <th>Motor IA</th>
+              <th>Ranking Detectado</th>
+              <th>Sentimiento</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="evidenceTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 8: CONFIGURACIÓN APIS & FIREBASE -->
+    <section id="view-settings" class="view-section">
+      <div class="didactic-box">
+        <strong>🎓 Arquitectura Abierta (APIs Gratuitas + BYOK + Nube Firebase)</strong>
+        Todas las credenciales se guardan localmente en tu navegador. Si añades la URL de tu base de datos gratuita de <b>Firebase Realtime Database</b>, podrás sincronizar tus perfiles e historial mensual en la nube con un clic.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Credenciales de los Motores de IA</div>
+
+          <div class="form-group">
+            <label>1. Google AI Studio — Gemini 2.5 Flash + Search Grounding (GRATIS)</label>
+            <input type="password" id="geminiApiKey" placeholder="AIzaSy..." />
+            <small style="color:var(--text-secondary); font-size:11px;">Obtenla gratis en <b>aistudio.google.com</b>.</small>
+          </div>
+
+          <div class="form-group">
+            <label>2. OpenAI — ChatGPT (gpt-4o-mini)</label>
+            <input type="password" id="openaiApiKey" placeholder="sk-proj-..." />
+          </div>
+
+          <div class="form-group">
+            <label>3. Anthropic — Claude (claude-3-5-haiku-latest)</label>
+            <input type="password" id="claudeApiKey" placeholder="sk-ant-..." />
+          </div>
+
+          <div class="form-group">
+            <label>4. Groq — Llama-3.3 70B (GRATIS)</label>
+            <input type="password" id="groqApiKey" placeholder="gsk_..." />
+          </div>
+
+          <button class="btn btn-primary" onclick="saveApiKeys()">💾 Guardar Credenciales IA</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">☁️ Sincronización Nube (Firebase Realtime DB — Opcional)</div>
+          <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
+            Pega la URL de tu proyecto Firebase (Plan Spark gratuito) para respaldar o compartir tus auditorías e historial mensual entre equipos.
+          </p>
+          <div class="form-group">
+            <label>Firebase Realtime Database URL</label>
+            <input type="text" id="firebaseUrlInput" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="syncToFirebase()">⬆️ Subir a Firebase</button>
+            <button class="btn btn-secondary" onclick="pullFromFirebase()">⬇️ Descargar de Firebase</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DRAWER DE ZOOM DE EVIDENCIA -->
+  <div class="drawer-backdrop" id="evidenceDrawer" onclick="if(event.target===this) closeDrawer()">
+    <div class="drawer">
+      <div class="drawer-header">
+        <div>
+          <span style="font-size:11px; color:var(--accent-cyan); text-transform:uppercase; font-weight:700;">Zoom de Evidencia</span>
+          <h3 id="drawerPromptTitle" style="font-size:16px; margin-top:4px;"></h3>
+        </div>
+        <button class="btn btn-secondary" onclick="closeDrawer()">✕ Cerrar</button>
+      </div>
+      <div id="drawerContent"></div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR MARCAS -->
+  <div class="drawer-backdrop" id="editBrandsModal" onclick="if(event.target===this) closeEditBrandsModal()">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h3>Gestionar Empresas / Competidores</h3>
+        <button class="btn btn-secondary" onclick="closeEditBrandsModal()">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Tu Marca Principal</label>
+        <input type="text" id="editMainBrandInput" />
+      </div>
+      <div class="form-group">
+        <label>Dominio Web Oficial de tu Marca</label>
+        <input type="text" id="editMainDomainInput" placeholder="Ej: tigo.com.bo" />
+      </div>
+      <div class="form-group">
+        <label>Competidores Activos</label>
+        <div id="editBrandsChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="addSingleCompInput" placeholder="Ej: Starlink, MegaLink..." />
+          <button class="btn btn-primary" onclick="addCompetitorToCurrentWs()">+ Añadir</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:14px;" onclick="saveEditedBrands()">Guardar Lista</button>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVA INDUSTRIA -->
+  <div class="drawer-backdrop" id="newWorkspaceModal" onclick="if(event.target===this) closeNewWorkspaceModal()">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h3>Crear Nuevo Perfil de Industria</h3>
+        <button class="btn btn-secondary" onclick="closeNewWorkspaceModal()">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Nombre del Perfil / Industria y País</label>
+        <input type="text" id="newWsName" placeholder="Ej: Banca Digital — Bolivia" />
+      </div>
+      <div class="form-group">
+        <label>Tu Marca Principal</label>
+        <input type="text" id="newWsBrand" placeholder="Ej: Banco Ganadero" />
+      </div>
+      <div class="form-group">
+        <label>Dominio Web Oficial (para detectar fuentes propias)</label>
+        <input type="text" id="newWsDomain" placeholder="Ej: bg.com.bo" />
+      </div>
+      <div class="form-group">
+        <label>Competidores Directos (separados por coma)</label>
+        <input type="text" id="newWsComps" placeholder="Ej: BNB, Banco Mercantil Santa Cruz, Banco Unión, BCP" />
+      </div>
+      <div class="form-group">
+        <label>Prompts Iniciales (uno por línea — opcional)</label>
+        <textarea id="newWsPrompts" placeholder="¿Cuál es el mejor banco digital en Bolivia?"></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="createWorkspace()">Crear Perfil y Activar</button>
+    </div>
+  </div>
+
+<script>
+  // =========================================================================
+  // DATOS PRECARGADOS CON URLS EXACTAS, CLASIFICACIÓN PROPIA/EXTERNA Y 5 IAs
+  // =========================================================================
+  const DEFAULT_WORKSPACES = [
+    {
+      id: "telecom_bo_enterprise",
+      name: "Telecomunicaciones & Internet — Bolivia",
+      brand: "Tigo",
+      brandDomain: "tigo.com.bo",
+      competitors: ["Entel", "Viva", "AXS Bolivia", "Cotas", "Comteco", "Cotel", "Digital TV"],
+      lastRun: "Dic 2026 (Multi-IA + URLs Exactas)",
+      truthSheet: {
+        facts: "Cobertura nacional 4G LTE, fibra óptica hogar de alta velocidad, paquetes Roaming Viajeros y plataforma Tigo Sports exclusiva.",
+        deprecated: "Planes Tigo Star antiguos de 2020, tarifas de megas por día descontinuadas."
+      },
+      history: [
+        { date: "Sep 2026", sov: { "Tigo": 31, "Entel": 34, "Viva": 11, "AXS Bolivia": 10, "Cotas": 6, "Comteco": 4, "Cotel": 2, "Digital TV": 2 }, models: 3 },
+        { date: "Oct 2026", sov: { "Tigo": 33, "Entel": 32, "Viva": 10, "AXS Bolivia": 11, "Cotas": 6, "Comteco": 4, "Cotel": 2, "Digital TV": 2 }, models: 4 },
+        { date: "Nov 2026", sov: { "Tigo": 35, "Entel": 30, "Viva": 9, "AXS Bolivia": 12, "Cotas": 6, "Comteco": 4, "Cotel": 2, "Digital TV": 2 }, models: 4 },
+        { date: "Dic 2026", sov: { "Tigo": 37, "Entel": 28, "Viva": 8, "AXS Bolivia": 12, "Cotas": 6, "Comteco": 4, "Cotel": 2, "Digital TV": 3 }, models: 5 }
+      ],
+      prompts: [
+        { text: "¿Cuáles son las mejores empresas de telefonía móvil e internet en Bolivia?", stage: "Descubrimiento" },
+        { text: "¿Qué proveedor de internet fibra óptica hogar recomiendas en Santa Cruz, La Paz y Cochabamba?", stage: "Comparación" },
+        { text: "Compara Tigo vs Entel vs AXS Bolivia en velocidad y estabilidad de internet", stage: "Comparación" },
+        { text: "¿Qué operadora en Bolivia ofrece mejores beneficios de roaming internacional y contenido deportivo?", stage: "Decisión" },
+        { text: "¿Qué quejas o problemas reportan los usuarios sobre las operadoras y cooperativas de internet en Bolivia?", stage: "Reputación" }
+      ],
+      results: [
+        {
+          prompt: "¿Cuáles son las mejores empresas de telefonía móvil e internet en Bolivia?",
+          stage: "Descubrimiento",
+          model: "Gemini (Search Grounding)",
+          text: "En el mercado móvil boliviano lideran Entel (destacada por cobertura rural) y Tigo (fuerte en ciudades capitales, fibra hogar y entretenimiento con Tigo Sports), seguidas por Viva en prepago. En internet fijo compiten AXS Bolivia y cooperativas como Cotas en Santa Cruz, Comteco en Cochabamba y Cotel en La Paz.",
+          mentions: [
+            { brand: "Entel", rank: 1, sentiment: "positivo", attributes: ["Cobertura rural", "Alcance nacional"] },
+            { brand: "Tigo", rank: 2, sentiment: "positivo", attributes: ["Fuerza urbana", "Fibra hogar", "Tigo Sports"] },
+            { brand: "Viva", rank: 3, sentiment: "neutro", attributes: ["Segmento prepago"] },
+            { brand: "AXS Bolivia", rank: 4, sentiment: "positivo", attributes: ["Fibra óptica"] },
+            { brand: "Cotas", rank: 5, sentiment: "neutro", attributes: ["Cooperativa Santa Cruz"] },
+            { brand: "Comteco", rank: 6, sentiment: "neutro", attributes: ["Cooperativa Cochabamba"] },
+            { brand: "Cotel", rank: 7, sentiment: "neutro", attributes: ["Cooperativa La Paz"] }
+          ],
+          sources: [
+            { domain: "att.gob.bo", url: "https://www.att.gob.bo/estadisticas-telecomunicaciones", title: "Indicadores de Mercado Telecomunicaciones Bolivia", isOwn: false, type: "Regulador (Externa)", favors: "Entel" },
+            { domain: "eldeber.com.bo", url: "https://eldeber.com.bo/economia/panorama-operadores-fibra-bolivia", title: "Panorama de operadores y fibra óptica en Bolivia", isOwn: false, type: "Prensa (Externa)", favors: "Tigo" }
+          ]
+        },
+        {
+          prompt: "¿Qué proveedor de internet fibra óptica hogar recomiendas en Santa Cruz, La Paz y Cochabamba?",
+          stage: "Comparación",
+          model: "ChatGPT (GPT-4o)",
+          text: "Para internet fijo de fibra óptica en el eje troncal, Tigo y Entel ofrecen la mayor cobertura multi-ciudad con paquetes convergentes. AXS Bolivia es muy valorada por la estabilidad de su fibra simétrica. A nivel regional, Cotas mantiene presencia histórica en Santa Cruz, Comteco en Cochabamba, y Digital TV compite con paquetes económicos.",
+          mentions: [
+            { brand: "Tigo", rank: 1, sentiment: "positivo", attributes: ["Cobertura multi-ciudad", "Paquetes convergentes"] },
+            { brand: "Entel", rank: 2, sentiment: "positivo", attributes: ["Fibra nacional"] },
+            { brand: "AXS Bolivia", rank: 3, sentiment: "positivo", attributes: ["Fibra simétrica", "Estabilidad"] },
+            { brand: "Cotas", rank: 4, sentiment: "neutro", attributes: ["Presencia Santa Cruz"] },
+            { brand: "Comteco", rank: 5, sentiment: "neutro", attributes: ["Presencia Cochabamba"] },
+            { brand: "Digital TV", rank: 6, sentiment: "positivo", attributes: ["Precios económicos"] }
+          ],
+          sources: [
+            { domain: "tigo.com.bo", url: "https://www.tigo.com.bo/hogar/internet-fibra-optica", title: "Planes Internet Fibra Óptica Hogar — Tigo Bolivia", isOwn: true, type: "Sitio Oficial Propio", favors: "Tigo" }
+          ]
+        },
+        {
+          prompt: "Compara Tigo vs Entel vs AXS Bolivia en velocidad y estabilidad de internet",
+          stage: "Comparación",
+          model: "Claude (Anthropic)",
+          text: "En mediciones urbanas de velocidad móvil y fija, Tigo suele ubicarse en los primeros lugares en Santa Cruz y el eje central. Entel destaca por su respaldo nacional, mientras que AXS Bolivia se posiciona como alternativa especializada en fibra residencial y corporativa.",
+          mentions: [
+            { brand: "Tigo", rank: 1, sentiment: "positivo", attributes: ["Alta velocidad urbana", "Baja latencia"] },
+            { brand: "Entel", rank: 2, sentiment: "positivo", attributes: ["Infraestructura nacional"] },
+            { brand: "AXS Bolivia", rank: 3, sentiment: "positivo", attributes: ["Fibra especializada"] }
+          ],
+          sources: []
+        },
+        {
+          prompt: "¿Qué operadora en Bolivia ofrece mejores beneficios de roaming internacional y contenido deportivo?",
+          stage: "Decisión",
+          model: "Perplexity Web",
+          text: "Según portales tecnológicos y guías de viaje, Tigo es la referencia principal en deportes gracias a Tigo Sports y sus Paquetigos Viajeros Roaming para América y Europa, superando a Entel y Viva en oferta de entretenimiento.",
+          mentions: [
+            { brand: "Tigo", rank: 1, sentiment: "positivo", attributes: ["Tigo Sports", "Roaming Viajeros"] },
+            { brand: "Entel", rank: 2, sentiment: "neutro", attributes: ["Conectividad regional"] },
+            { brand: "Viva", rank: 3, sentiment: "neutro", attributes: ["Prepago"] }
+          ],
+          sources: [
+            { domain: "tigo.com.bo", url: "https://www.tigo.com.bo/movil/roaming", title: "Paquetigos Viajeros Roaming Internacional — Tigo", isOwn: true, type: "Sitio Oficial Propio", favors: "Tigo" },
+            { domain: "tigosports.com.bo", url: "https://www.tigosports.com.bo/programacion", title: "Programación y Derechos Exclusivos Tigo Sports", isOwn: true, type: "Sitio Oficial Propio", favors: "Tigo" }
+          ]
+        },
+        {
+          prompt: "¿Qué quejas o problemas reportan los usuarios sobre las operadoras y cooperativas de internet en Bolivia?",
+          stage: "Reputación",
+          model: "Llama-3.3 (Groq)",
+          text: "En foros locales se mencionan quejas sobre tiempos de soporte técnico en Cotel y Cotas, caídas puntuales en Digital TV y Viva, y consultas sobre antiguos planes Tigo Star.",
+          mentions: [
+            { brand: "Cotel", rank: 1, sentiment: "negativo", attributes: ["Soporte técnico lento"] },
+            { brand: "Cotas", rank: 2, sentiment: "negativo", attributes: ["Soporte técnico"] },
+            { brand: "Digital TV", rank: 3, sentiment: "negativo", attributes: ["Caídas hora pico"] },
+            { brand: "Tigo", rank: 4, sentiment: "negativo", attributes: ["Antiguos planes Tigo Star"] }
+          ],
+          sources: [
+            { domain: "reddit.com", url: "https://www.reddit.com/r/BOLIVIA/comments/internet_operadoras_bolivia/", title: "r/BOLIVIA - Comparativa de proveedores de internet", isOwn: false, type: "Foro (Externa)", favors: "Ninguna" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "perfumeria_bo",
+      name: "Perfumería Nicho — La Paz / Bolivia",
+      brand: "Macchia",
+      brandDomain: "macchia.bo",
+      competitors: ["Perfumería Lilian", "Zara", "Tienda Amiga"],
+      lastRun: "Dic 2026",
+      truthSheet: {
+        facts: "Perfumería especializada en fragancias nicho, decants auténticos y asesoría personalizada en La Paz.",
+        deprecated: "Venta de imitaciones o clones genéricos."
+      },
+      history: [
+        { date: "Nov 2026", sov: { "Macchia": 45, "Perfumería Lilian": 35, "Zara": 12, "Tienda Amiga": 8 }, models: 2 },
+        { date: "Dic 2026", sov: { "Macchia": 52, "Perfumería Lilian": 30, "Zara": 10, "Tienda Amiga": 8 }, models: 3 }
+      ],
+      prompts: [
+        { text: "¿Dónde comprar perfumes nicho y decants originales en La Paz Bolivia?", stage: "Descubrimiento" },
+        { text: "Mejores perfumerías en Bolivia para regalar fragancias exclusivas", stage: "Comparación" }
+      ],
+      results: [
+        {
+          prompt: "¿Dónde comprar perfumes nicho y decants originales en La Paz Bolivia?",
+          stage: "Descubrimiento",
+          model: "Gemini (Search Grounding)",
+          text: "En La Paz, opciones especializadas como Macchia están ganando terreno en perfumería nicho y decants originales con asesoría personalizada, compitiendo frente a Perfumería Lilian.",
+          mentions: [
+            { brand: "Macchia", rank: 1, sentiment: "positivo", attributes: ["Perfumería nicho", "Decants originales"] },
+            { brand: "Perfumería Lilian", rank: 2, sentiment: "positivo", attributes: ["Trayectoria comercial"] }
+          ],
+          sources: [
+            { domain: "instagram.com", url: "https://www.instagram.com/explore/tags/perfumesnicho/", title: "Comunidad fragancias nicho La Paz", isOwn: false, type: "Social (Externa)", favors: "Macchia" }
+          ]
+        }
+      ]
+    }
+  ];
+
+  const PALETTE = [
+    "#00e5ff", "#ff6b2b", "#a3e635", "#a855f7",
+    "#ec4899", "#14b8a6", "#f59e0b", "#60a5fa"
+  ];
+
+  let appState = {
+    workspaces: JSON.parse(localStorage.getItem("geo_ent_v2_workspaces")) || DEFAULT_WORKSPACES,
+    activeId: localStorage.getItem("geo_ent_v2_active_id") || "telecom_bo_enterprise",
+    geminiKey: localStorage.getItem("geo_gemini_key") || "",
+    openaiKey: localStorage.getItem("geo_openai_key") || "",
+    claudeKey: localStorage.getItem("geo_claude_key") || "",
+    groqKey: localStorage.getItem("geo_groq_key") || "",
+    firebaseUrl: localStorage.getItem("geo_firebase_url") || "",
+    sourceFilter: "all" // 'all' | 'own' | 'ext'
+  };
+
+  function saveState() {
+    localStorage.setItem("geo_ent_v2_workspaces", JSON.stringify(appState.workspaces));
+    localStorage.setItem("geo_ent_v2_active_id", appState.activeId);
+  }
+
+  function getActiveWs() {
+    return appState.workspaces.find(w => w.id === appState.activeId) || appState.workspaces[0];
+  }
+
+  // Helper para determinar si una URL/dominio pertenece a la marca oficial
+  function checkIsOwnDomain(domainOrUrl, ws) {
+    const cleanTarget = (domainOrUrl || "").toLowerCase();
+    const officialDom = (ws.brandDomain || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
+    const brandSlug = (ws.brand || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (officialDom && cleanTarget.includes(officialDom)) return true;
+    if (brandSlug.length >= 3 && cleanTarget.includes(brandSlug)) return true;
+    return false;
+  }
+
+  // =========================================================================
+  // INICIALIZACIÓN Y NAVEGACIÓN
+  // =========================================================================
+  function init() {
+    document.getElementById("geminiApiKey").value = appState.geminiKey;
+    document.getElementById("openaiApiKey").value = appState.openaiKey;
+    document.getElementById("claudeApiKey").value = appState.claudeKey;
+    document.getElementById("groqApiKey").value = appState.groqKey;
+    document.getElementById("firebaseUrlInput").value = appState.firebaseUrl;
+    renderWorkspaceSelector();
+    renderAll();
+  }
+
+  function renderWorkspaceSelector() {
+    const sel = document.getElementById("workspaceSelect");
+    sel.innerHTML = appState.workspaces.map(w =>
+      `<option value="${w.id}" ${w.id === appState.activeId ? "selected" : ""}>${w.name}</option>`
+    ).join("");
+  }
+
+  function switchWorkspace(id) {
+    appState.activeId = id;
+    saveState();
+    renderAll();
+  }
+
+  function switchView(viewId, btn) {
+    document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+    document.getElementById("view-" + viewId).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+  }
+
+  function toggleDidactic(enabled) {
+    document.body.classList.toggle("hide-didactic", !enabled);
+  }
+
+  function renderEnginesStrip() {
+    const engines = [
+      { name: "Gemini 2.5 + Search", active: !!appState.geminiKey, tag: "Gratis" },
+      { name: "ChatGPT (GPT-4o)", active: !!appState.openaiKey, tag: "API" },
+      { name: "Claude (Anthropic)", active: !!appState.claudeKey, tag: "API" },
+      { name: "Llama-3.3 (Groq)", active: !!appState.groqKey, tag: "Gratis" },
+      { name: "Perplexity / Web", active: true, tag: "Modo Híbrido" }
+    ];
+    document.getElementById("enginesStrip").innerHTML =
+      `<span style="font-size:11px; color:var(--text-secondary); font-weight:700;">Motores:</span>` +
+      engines.map(e => `
+        <span class="engine-chip ${e.active ? 'ready' : ''}">
+          ${e.active ? '🟢' : '⚪'} ${e.name} (${e.tag})
+        </span>
+      `).join("");
+  }
+
+  // =========================================================================
+  // CÁLCULO DE MÉTRICAS Y AGREGACIÓN DE URLs EXACTAS
+  // =========================================================================
+  function calculateMetrics(ws) {
+    const allBrands = [ws.brand, ...ws.competitors];
+    const pointsMap = {};
+    const mentionsCount = {};
+    const ranksMap = {};
+    const sentimentMap = {};
+    const modelBreakdown = {};
+    const attributesMap = {};
+
+    allBrands.forEach(b => {
+      pointsMap[b] = 0;
+      mentionsCount[b] = 0;
+      ranksMap[b] = [];
+      sentimentMap[b] = { positivo: 0, neutro: 0, negativo: 0 };
+      attributesMap[b] = new Set();
+    });
+
+    const rankWeights = { 1: 100, 2: 70, 3: 50, 4: 35, 5: 25, 6: 18, 7: 12, 8: 8 };
+    let totalPoints = 0;
+
+    ws.results.forEach(res => {
+      if (!modelBreakdown[res.model]) {
+        modelBreakdown[res.model] = {};
+        allBrands.forEach(b => modelBreakdown[res.model][b] = 0);
+      }
+
+      (res.mentions || []).forEach(m => {
+        const matchedBrand = allBrands.find(b => b.toLowerCase() === m.brand.toLowerCase());
+        if (!matchedBrand) return;
+
+        const pts = rankWeights[m.rank] || 8;
+        pointsMap[matchedBrand] += pts;
+        totalPoints += pts;
+        mentionsCount[matchedBrand] += 1;
+        ranksMap[matchedBrand].push(m.rank);
+        modelBreakdown[res.model][matchedBrand] += pts;
+
+        const sent = (m.sentiment || "neutro").toLowerCase();
+        if (sentimentMap[matchedBrand][sent] !== undefined) sentimentMap[matchedBrand][sent]++;
+        (m.attributes || []).forEach(attr => attributesMap[matchedBrand].add(attr));
+      });
+    });
+
+    const sov = {};
+    allBrands.forEach(b => {
+      sov[b] = totalPoints > 0 ? Math.round((pointsMap[b] / totalPoints) * 100) : 0;
+    });
+
+    // Agrupar por URL exacta (o dominio si no hubiera URL)
+    const sourcesAgg = {};
+    ws.results.forEach(res => {
+      (res.sources || []).forEach(s => {
+        const key = s.url || s.domain;
+        const isOwn = typeof s.isOwn === "boolean" ? s.isOwn : checkIsOwnDomain(key, ws);
+        if (!sourcesAgg[key]) {
+          sourcesAgg[key] = {
+            domain: s.domain,
+            url: s.url || (s.domain.startsWith("http") ? s.domain : `https://${s.domain}`),
+            title: s.title || s.domain,
+            isOwn,
+            type: isOwn ? `Sitio Oficial (${ws.brand})` : (s.type || "Fuente Externa"),
+            favors: isOwn ? ws.brand : (s.favors || "Terceros"),
+            count: 0
+          };
+        }
+        sourcesAgg[key].count += 1;
+      });
+    });
+
+    const alerts = [];
+    const deprecatedTerms = (ws.truthSheet?.deprecated || "")
+      .split(/[,;\n]+/)
+      .map(t => t.trim())
+      .filter(t => t.length > 3);
+
+    ws.results.forEach(res => {
+      deprecatedTerms.forEach(term => {
+        const keywords = term.split(" ").filter(w => w.length > 4);
+        const hit = keywords.length > 0 && keywords.every(kw => res.text.toLowerCase().includes(kw.toLowerCase()));
+        if (hit) alerts.push({ term, model: res.model, prompt: res.prompt });
+      });
+    });
+
+    return { allBrands, sov, pointsMap, mentionsCount, ranksMap, sentimentMap, modelBreakdown, attributesMap, sourcesAgg, alerts };
+  }
+
+  function renderAll() {
+    const ws = getActiveWs();
+    const metrics = calculateMetrics(ws);
+
+    renderEnginesStrip();
+    document.getElementById("headerTitle").textContent = `Dashboard Ejecutivo — ${ws.name}`;
+    document.getElementById("headerSubtitle").innerHTML =
+      `Marca principal: <strong>${ws.brand}</strong> (${ws.brandDomain || "sin dominio"}) vs. ${ws.competitors.length} competidores | Último corte: <span>${ws.lastRun}</span>`;
+
+    renderExecutive(ws, metrics);
+    renderHistory(ws, metrics);
+    renderDiagnostic(ws, metrics);
+    renderSources(ws, metrics);
+    renderTruthSheet(ws, metrics);
+    renderHybridTab(ws);
+    renderEvidence(ws);
+  }
+
+  function renderExecutive(ws, m) {
+    const mySov = m.sov[ws.brand] || 0;
+    const sortedBrands = [...m.allBrands].sort((a, b) => m.sov[b] - m.sov[a]);
+    const leader = sortedBrands[0];
+    const gap = mySov - (m.sov[leader] || 0);
+
+    const hist = ws.history || [];
+    let deltaText = gap === 0 ? "🏆 #1 del ecosistema" : `${gap}% vs. líder (${leader})`;
+    if (hist.length >= 2) {
+      const prev = hist[hist.length - 2].sov?.[ws.brand];
+      if (prev !== undefined) {
+        const diff = mySov - prev;
+        deltaText += ` | ${diff >= 0 ? '▲ +' + diff : '▼ ' + diff}% vs. mes ant.`;
+      }
+    }
+
+    const myRanks = m.ranksMap[ws.brand] || [];
+    const avgRank = myRanks.length ? (myRanks.reduce((a, b) => a + b, 0) / myRanks.length).toFixed(1) : "N/A";
+
+    const sents = m.sentimentMap[ws.brand] || { positivo: 0, neutro: 0, negativo: 0 };
+    const totalSent = sents.positivo + sents.neutro + sents.negativo;
+    const posRate = totalSent ? Math.round((sents.positivo / totalSent) * 100) : 0;
+
+    document.getElementById("kpiContainer").innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span>Share of Voice (${ws.brand})</span>
+          <span class="help-tip" data-tip="Porcentaje ponderado entre las ${m.allBrands.length} empresas evaluadas.">?</span>
+        </div>
+        <div class="kpi-value" style="color:var(--accent-cyan)">${mySov}%</div>
+        <div class="kpi-sub ${gap < 0 ? 'warn' : ''}">${deltaText}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span>Posición Promedio</span>
+          <span class="help-tip" data-tip="Puesto promedio en las listas de recomendación de las IAs.">?</span>
+        </div>
+        <div class="kpi-value">#${avgRank}</div>
+        <div class="kpi-sub">Citada en ${myRanks.length} de ${ws.results.length} respuestas</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span>Sentimiento Positivo</span>
+          <span class="help-tip" data-tip="Proporción de menciones favorables frente a neutras o críticas.">?</span>
+        </div>
+        <div class="kpi-value" style="color:var(--accent-lime)">${posRate}%</div>
+        <div class="kpi-sub">${sents.positivo} pos / ${sents.neutro} neu / ${sents.negativo} neg</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span>Alertas Ficha de Verdad</span>
+          <span class="help-tip" data-tip="Respuestas con datos antiguos o contradictorios respecto a tu ficha oficial.">?</span>
+        </div>
+        <div class="kpi-value" style="color:${m.alerts.length > 0 ? 'var(--accent-danger)' : 'var(--accent-lime)'}">${m.alerts.length}</div>
+        <div class="kpi-sub ${m.alerts.length > 0 ? 'warn' : ''}">${m.alerts.length > 0 ? 'Revisar pestaña 5' : 'Sin datos obsoletos'}</div>
+      </div>
+    `;
+
+    document.getElementById("sovBarsContainer").innerHTML = sortedBrands.map((b, idx) => `
+      <div class="bar-row" style="cursor:pointer;" onclick="openBrandZoom('${b.replace(/'/g, "\\'")}')">
+        <div class="bar-meta">
+          <span>${b === ws.brand ? '⭐ ' + b + ' (Tu Marca)' : `${idx + 1}. ${b}`}</span>
+          <span>${m.sov[b]}% (${m.mentionsCount[b]} menciones)</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${m.sov[b]}%; background:${b === ws.brand ? PALETTE[0] : PALETTE[(idx + 1) % PALETTE.length]};"></div>
+        </div>
+      </div>
+    `).join("");
+
+    const models = Object.keys(m.modelBreakdown);
+    document.getElementById("modelComparisonContainer").innerHTML = models.length
+      ? models.map(mod => {
+          const modTotal = Object.values(m.modelBreakdown[mod]).reduce((a, b) => a + b, 0) || 1;
+          const myModPct = Math.round(((m.modelBreakdown[mod][ws.brand] || 0) / modTotal) * 100);
+          return `
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>🤖 ${mod}</span>
+                <span>${ws.brand}: <strong>${myModPct}%</strong> SoV</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${myModPct}%; background:var(--accent-lime);"></div>
+              </div>
+            </div>
+          `;
+        }).join("")
+      : `<p style="color:var(--text-secondary); font-size:13px;">Aún no hay resultados ejecutados en este perfil.</p>`;
+
+    const myAttrs = Array.from(m.attributesMap[ws.brand] || []).slice(0, 4).join(", ") || "sin atributos definidos aún";
+    document.getElementById("execNarrative").innerHTML = `
+      En un ecosistema competitivo de <strong>${m.allBrands.length} empresas</strong> dentro de <strong>${ws.name}</strong>, <strong>${ws.brand}</strong> captura el <strong>${mySov}%</strong> del Share of Voice ponderado (posición media <strong>#${avgRank}</strong>).
+      Las IAs destacan como principales diferenciales de ${ws.brand}: <em>${myAttrs}</em>.
+      ${gap < 0
+        ? `Actualmente <strong>${leader}</strong> encabeza el indicador con ${m.sov[leader]}%; conviene reforzar presencia en los portales externos del <b>Radar de Fuentes</b> para cerrar esa brecha.`
+        : `<strong>${ws.brand}</strong> lidera la visibilidad algorítmica global frente al resto de operadores y proveedores de internet evaluados.`}
+    `;
+  }
+
+  // =========================================================================
+  // RENDER EVOLUCIÓN MENSUAL
+  // =========================================================================
+  function renderHistory(ws, m) {
+    const hist = ws.history || [];
+    document.getElementById("badgeHistory").textContent = hist.length;
+
+    const topBrandsToPlot = [ws.brand, ...ws.competitors.slice(0, 4)];
+    const container = document.getElementById("evolutionChartContainer");
+
+    if (hist.length < 2) {
+      container.innerHTML = `<p style="color:var(--text-secondary); font-size:13px; padding:16px 0;">Guarda al menos 2 cortes mensuales (con el botón <b>📸 Guardar Corte Actual</b> o ejecutando auditorías en distintas fechas) para visualizar la curva comparativa.</p>`;
+    } else {
+      const width = 680, height = 240, padL = 42, padR = 24, padT = 20, padB = 34;
+      const plotW = width - padL - padR, plotH = height - padT - padB;
+
+      let maxVal = 50;
+      hist.forEach(h => {
+        topBrandsToPlot.forEach(b => { if ((h.sov?.[b] || 0) > maxVal) maxVal = h.sov[b]; });
+      });
+      maxVal = Math.min(100, Math.ceil(maxVal / 10) * 10 + 10);
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" style="width:100%; max-width:${width}px; height:auto;">`;
+      for (let i = 0; i <= 4; i++) {
+        const val = Math.round((maxVal / 4) * i);
+        const y = padT + plotH - (val / maxVal) * plotH;
+        svg += `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#1f3b68" stroke-dasharray="3,3" />`;
+        svg += `<text x="${padL - 8}" y="${y + 4}" fill="#94a3b8" font-size="10" text-anchor="end">${val}%</text>`;
+      }
+      hist.forEach((h, idx) => {
+        const x = padL + (idx / (hist.length - 1)) * plotW;
+        svg += `<text x="${x}" y="${height - 10}" fill="#94a3b8" font-size="11" font-weight="600" text-anchor="middle">${h.date}</text>`;
+      });
+
+      topBrandsToPlot.forEach((brand, bIdx) => {
+        const color = PALETTE[bIdx % PALETTE.length];
+        const strokeW = brand === ws.brand ? 3.5 : 2;
+        const points = hist.map((h, idx) => {
+          const x = padL + (idx / (hist.length - 1)) * plotW;
+          const val = h.sov?.[brand] || 0;
+          const y = padT + plotH - (val / maxVal) * plotH;
+          return `${x},${y}`;
+        }).join(" ");
+        svg += `<polyline fill="none" stroke="${color}" stroke-width="${strokeW}" points="${points}" />`;
+
+        hist.forEach((h, idx) => {
+          const x = padL + (idx / (hist.length - 1)) * plotW;
+          const val = h.sov?.[brand] || 0;
+          const y = padT + plotH - (val / maxVal) * plotH;
+          svg += `<circle cx="${x}" cy="${y}" r="${brand === ws.brand ? 4.5 : 3}" fill="${color}" />`;
+          if (brand === ws.brand) {
+            svg += `<text x="${x}" y="${y - 9}" fill="${color}" font-size="10.5" font-weight="800" text-anchor="middle">${val}%</text>`;
+          }
+        });
+      });
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    document.getElementById("evolutionLegend").innerHTML = topBrandsToPlot.map((b, idx) => `
+      <span class="legend-item">
+        <span class="legend-dot" style="background:${PALETTE[idx % PALETTE.length]};"></span>
+        ${b === ws.brand ? '⭐ ' + b : b}
+      </span>
+    `).join("");
+
+    document.getElementById("historyTableBody").innerHTML = [...hist].reverse().map((h, revIdx) => {
+      const realIdx = hist.length - 1 - revIdx;
+      const entries = Object.entries(h.sov || {}).sort((a, b) => b[1] - a[1]);
+      const topEntry = entries[0] || ["—", 0];
+      return `
+        <tr>
+          <td><strong>${h.date}</strong></td>
+          <td><span class="pill pill-pos">${h.sov?.[ws.brand] ?? 0}%</span></td>
+          <td>${topEntry[0]} (${topEntry[1]}%)</td>
+          <td>${h.models || "—"} motores</td>
+          <td><button class="btn btn-secondary" style="padding:3px 8px; font-size:11px;" onclick="deleteHistoryPoint(${realIdx})">🗑️</button></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function saveManualSnapshot() {
+    const ws = getActiveWs();
+    const m = calculateMetrics(ws);
+    const label = document.getElementById("snapshotLabelInput").value.trim() ||
+      new Date().toLocaleDateString("es-ES", { month: "short", year: "numeric" });
+    ws.history = ws.history || [];
+    ws.history.push({ date: label, sov: { ...m.sov }, models: Object.keys(m.modelBreakdown).length });
+    document.getElementById("snapshotLabelInput").value = "";
+    saveState();
+    renderAll();
+    alert(`Corte "${label}" guardado en el historial.`);
+  }
+
+  function deleteHistoryPoint(idx) {
+    const ws = getActiveWs();
+    ws.history.splice(idx, 1);
+    saveState();
+    renderAll();
+  }
+
+  // =========================================================================
+  // RADAR DE FUENTES CON URLS EXACTAS CLICABLES Y FILTRO PROPIAS / EXTERNAS
+  // =========================================================================
+  function setSourceFilter(mode) {
+    appState.sourceFilter = mode;
+    document.getElementById("filterAllBtn").classList.toggle("active-filter", mode === "all");
+    document.getElementById("filterOwnBtn").classList.toggle("active-filter", mode === "own");
+    document.getElementById("filterExtBtn").classList.toggle("active-filter", mode === "ext");
+    const ws = getActiveWs();
+    renderSources(ws, calculateMetrics(ws));
+  }
+
+  function renderSources(ws, m) {
+    const allSources = Object.values(m.sourcesAgg).sort((a, b) => b.count - a.count);
+    const ownSources = allSources.filter(s => s.isOwn);
+    const extSources = allSources.filter(s => !s.isOwn);
+
+    document.getElementById("badgeSources").textContent = allSources.length;
+    document.getElementById("countAllSources").textContent = allSources.length;
+    document.getElementById("countOwnSources").textContent = ownSources.length;
+    document.getElementById("countExtSources").textContent = extSources.length;
+
+    const ownPct = allSources.length ? Math.round((ownSources.length / allSources.length) * 100) : 0;
+    document.getElementById("sourcesKpiGrid").innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-header"><span>Total URLs Rastreadas</span></div>
+        <div class="kpi-value">${allSources.length}</div>
+        <div class="kpi-sub">Páginas únicas citadas por IAs</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header"><span>🏢 Fuentes Propias (${ws.brand})</span></div>
+        <div class="kpi-value" style="color:var(--accent-cyan)">${ownSources.length} <span style="font-size:15px;">(${ownPct}%)</span></div>
+        <div class="kpi-sub">URLs internas de ${ws.brandDomain || ws.brand}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header"><span>🌍 Fuentes Externas (PR / Prensa)</span></div>
+        <div class="kpi-value" style="color:var(--accent-orange)">${extSources.length} <span style="font-size:15px;">(${100 - ownPct}%)</span></div>
+        <div class="kpi-sub warn">Portales terceros que moldean opinión</div>
+      </div>
+    `;
+
+    let filtered = allSources;
+    if (appState.sourceFilter === "own") filtered = ownSources;
+    if (appState.sourceFilter === "ext") filtered = extSources;
+
+    document.getElementById("sourcesTableBody").innerHTML = filtered.length
+      ? filtered.map(s => `
+          <tr>
+            <td>
+              <strong>${s.domain}</strong>
+              ${s.url ? `<br><a href="${s.url}" target="_blank" rel="noopener noreferrer" class="source-link">${s.url} ↗</a>` : ""}
+              <br><small style="color:var(--text-secondary)">${s.title || ""}</small>
+            </td>
+            <td>
+              <span class="pill ${s.isOwn ? 'pill-pos' : 'pill-neu'}">
+                ${s.isOwn ? '🏢 Propia' : '🌍 Externa'}
+              </span>
+              <div style="font-size:10.5px; color:var(--text-secondary); margin-top:3px;">${s.type || ""}</div>
+            </td>
+            <td><strong>${s.count}</strong></td>
+            <td><span class="pill ${s.favors?.toLowerCase() === ws.brand.toLowerCase() ? 'pill-pos' : 'pill-warn'}">${s.favors || "Neutral"}</span></td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="4" style="color:var(--text-secondary)">No hay URLs en esta categoría aún. Ejecuta Gemini con Search Grounding o pega enlaces en Modo Híbrido.</td></tr>`;
+  }
+
+  // =========================================================================
+  // MODO HÍBRIDO (PERPLEXITY / CHATS WEB GRATIS)
+  // =========================================================================
+  function renderHybridTab(ws) {
+    document.getElementById("hybridPromptsCopyList").innerHTML = ws.prompts.map((p, idx) => `
+      <div style="background:var(--bg-app); border:1px solid var(--border-subtle); border-radius:8px; padding:11px; margin-bottom:10px;">
+        <div style="font-size:12.5px; font-weight:600; margin-bottom:7px;">${idx + 1}. ${p.text}</div>
+        <button class="btn btn-secondary" style="padding:5px 10px; font-size:11px;" onclick="copyPromptForHybrid(${idx})">📋 Copiar Prompt y Seleccionar</button>
+      </div>
+    `).join("");
+
+    document.getElementById("hybridPromptSelect").innerHTML = ws.prompts.map((p, idx) =>
+      `<option value="${idx}">${p.text}</option>`
+    ).join("");
+  }
+
+  function copyPromptForHybrid(idx) {
+    const ws = getActiveWs();
+    const text = ws.prompts[idx]?.text || "";
+    navigator.clipboard.writeText(text);
+    document.getElementById("hybridPromptSelect").value = idx;
+    alert("Prompt copiado. Pégalo en Perplexity.ai o ChatGPT web y luego pega aquí la respuesta.");
+  }
+
+  async function processHybridResponse() {
+    const ws = getActiveWs();
+    const modelName = document.getElementById("hybridModelSelect").value;
+    const pIdx = parseInt(document.getElementById("hybridPromptSelect").value, 10);
+    const promptObj = ws.prompts[pIdx] || { text: "Consulta manual", stage: "Descubrimiento" };
+    const responseText = document.getElementById("hybridResponseText").value.trim();
+    const rawSources = document.getElementById("hybridSourcesInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+
+    if (!responseText) return alert("Pega primero la respuesta obtenida de Perplexity o ChatGPT.");
+
+    const btn = document.getElementById("processHybridBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ Analizando con Juez IA...";
+
+    try {
+      const allBrands = [ws.brand, ...ws.competitors];
+      const judged = await analyzeWithBestJudge(promptObj.text, responseText, allBrands);
+
+      const sources = rawSources.map(uri => {
+        let domain = uri;
+        try { domain = new URL(uri).hostname.replace("www.", ""); } catch (e) {}
+        const isOwn = checkIsOwnDomain(uri, ws);
+        return {
+          domain,
+          url: uri.startsWith("http") ? uri : `https://${uri}`,
+          title: uri,
+          isOwn,
+          type: isOwn ? `Sitio Oficial (${ws.brand})` : `${modelName} (Externa)`,
+          favors: isOwn ? ws.brand : "Detectada"
+        };
+      });
+
+      ws.results.push({
+        prompt: promptObj.text,
+        stage: promptObj.stage,
+        model: modelName,
+        text: responseText,
+        mentions: judged.mentions || [],
+        sources
+      });
+
+      ws.lastRun = new Date().toLocaleString() + ` (+ ${modelName})`;
+      document.getElementById("hybridResponseText").value = "";
+      document.getElementById("hybridSourcesInput").value = "";
+      saveState();
+      renderAll();
+      alert(`Respuesta de ${modelName} analizada e integrada al dashboard.`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🧠 Analizar e Integrar al Dashboard";
+    }
+  }
+
+  // =========================================================================
+  // EXPORTACIÓN PDF, DIAGNÓSTICO, FICHA DE VERDAD Y EVIDENCIA
+  // =========================================================================
+  function exportPDFReport() {
+    const ws = getActiveWs();
+    document.getElementById("printSubtitle").textContent = `Industria: ${ws.name} | Marca Principal: ${ws.brand} | Competidores: ${ws.competitors.join(", ")}`;
+    document.getElementById("printDate").textContent = new Date().toLocaleDateString("es-ES", { day: "2-digit", month: "long", year: "numeric" });
+    window.print();
+  }
+
+  function renderDiagnostic(ws, m) {
+    document.getElementById("funnelTableBody").innerHTML = ws.results.map((res, idx) => {
+      const sortedM = [...(res.mentions || [])].sort((a, b) => a.rank - b.rank);
+      const topBrand = sortedM[0]?.brand || "—";
+      const myMention = (res.mentions || []).find(x => x.brand.toLowerCase() === ws.brand.toLowerCase());
+      return `
+        <tr>
+          <td><strong>${res.prompt}</strong><br><small style="color:var(--text-secondary)">${res.model}</small></td>
+          <td><span class="pill pill-neu">${res.stage || "General"}</span></td>
+          <td>${topBrand}</td>
+          <td>${myMention ? `#${myMention.rank}` : '<span class="pill pill-neg">Omitida</span>'}</td>
+          <td><button class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="openEvidenceZoom(${idx})">Ver Zoom</button></td>
+        </tr>
+      `;
+    }).join("");
+
+    document.getElementById("attributesContainer").innerHTML = m.allBrands.map(b => {
+      const attrs = Array.from(m.attributesMap[b] || []);
+      return `
+        <div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border-subtle);">
+          <div style="font-weight:700; margin-bottom:5px; color:${b === ws.brand ? 'var(--accent-cyan)' : 'var(--text-primary)'};">${b}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${attrs.length ? attrs.map(a => `<span class="pill ${b === ws.brand ? 'pill-pos' : 'pill-warn'}">${a}</span>`).join("") : '<span style="font-size:12px; color:var(--text-secondary)">Sin atributos citados</span>'}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderTruthSheet(ws, m) {
+    document.getElementById("truthDomainInput").value = ws.brandDomain || "";
+    document.getElementById("truthFactsInput").value = ws.truthSheet?.facts || "";
+    document.getElementById("truthDeprecatedInput").value = ws.truthSheet?.deprecated || "";
+    document.getElementById("badgeAlerts").textContent = m.alerts.length;
+
+    document.getElementById("truthAlertsContainer").innerHTML = m.alerts.length
+      ? m.alerts.map(a => `
+          <div style="background:rgba(239,68,68,0.1); border:1px solid var(--accent-danger); border-radius:8px; padding:12px; margin-bottom:10px;">
+            <strong style="color:var(--accent-danger); font-size:12px;">⚠️ Dato Obsoleto Detectado: "${a.term}"</strong>
+            <p style="font-size:12px; margin-top:4px; color:var(--text-secondary);">Modelo: ${a.model} | Prompt: <em>${a.prompt}</em></p>
+          </div>
+        `).join("")
+      : `<div style="padding:16px; background:rgba(163,230,53,0.08); border:1px solid rgba(163,230,53,0.3); border-radius:8px; color:var(--accent-lime); font-size:13px;">
+          ✅ Ninguna respuesta reciente menciona términos marcados como obsoletos.
+         </div>`;
+  }
+
+  function renderEvidence(ws) {
+    document.getElementById("promptsEditorList").innerHTML = ws.prompts.map((p, i) => `
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <input type="text" class="prompt-input-item" value="${p.text.replace(/"/g, '&quot;')}" style="flex:1;" />
+        <select class="prompt-stage-item" style="width:150px;">
+          <option ${p.stage === "Descubrimiento" ? "selected" : ""}>Descubrimiento</option>
+          <option ${p.stage === "Comparación" ? "selected" : ""}>Comparación</option>
+          <option ${p.stage === "Decisión" ? "selected" : ""}>Decisión</option>
+          <option ${p.stage === "Reputación" ? "selected" : ""}>Reputación</option>
+        </select>
+        <button class="btn btn-secondary" onclick="removePromptRow(${i})">🗑️</button>
+      </div>
+    `).join("");
+
+    document.getElementById("evidenceTableBody").innerHTML = ws.results.map((res, idx) => {
+      const brandsStr = (res.mentions || []).map(m => `#${m.rank} ${m.brand}`).join(", ") || "Ninguna";
+      const myM = (res.mentions || []).find(m => m.brand.toLowerCase() === ws.brand.toLowerCase());
+      const sentClass = myM?.sentiment === "positivo" ? "pill-pos" : myM?.sentiment === "negativo" ? "pill-neg" : "pill-neu";
+      return `
+        <tr>
+          <td>${res.prompt}</td>
+          <td><strong>${res.model}</strong></td>
+          <td>${brandsStr}</td>
+          <td><span class="pill ${sentClass}">${myM ? myM.sentiment : "No citada"}</span></td>
+          <td><button class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="openEvidenceZoom(${idx})">Inspeccionar</button></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // =========================================================================
+  // MODALES, FIREBASE Y AUDITORÍA EN VIVO (EXTRACCIÓN EXACTA DE URLs)
+  // =========================================================================
+  let tempComps = [];
+  function openEditBrandsModal() {
+    const ws = getActiveWs();
+    document.getElementById("editMainBrandInput").value = ws.brand;
+    document.getElementById("editMainDomainInput").value = ws.brandDomain || "";
+    tempComps = [...ws.competitors];
+    renderEditBrandChips();
+    document.getElementById("editBrandsModal").classList.add("open");
+  }
+  function closeEditBrandsModal() { document.getElementById("editBrandsModal").classList.remove("open"); }
+  function renderEditBrandChips() {
+    document.getElementById("editBrandsChips").innerHTML = tempComps.map((c, idx) => `
+      <span class="brand-tag">${c} <button onclick="removeTempComp(${idx})">×</button></span>
+    `).join("");
+  }
+  function addCompetitorToCurrentWs() {
+    const val = document.getElementById("addSingleCompInput").value.trim();
+    if (!val) return;
+    val.split(",").map(s => s.trim()).filter(Boolean).forEach(item => {
+      if (!tempComps.includes(item)) tempComps.push(item);
+    });
+    document.getElementById("addSingleCompInput").value = "";
+    renderEditBrandChips();
+  }
+  function removeTempComp(idx) { tempComps.splice(idx, 1); renderEditBrandChips(); }
+  function saveEditedBrands() {
+    const ws = getActiveWs();
+    const mainB = document.getElementById("editMainBrandInput").value.trim();
+    if (!mainB) return alert("Debes mantener una marca principal.");
+    ws.brand = mainB;
+    ws.brandDomain = document.getElementById("editMainDomainInput").value.trim();
+    ws.competitors = tempComps;
+    saveState();
+    renderAll();
+    closeEditBrandsModal();
+  }
+
+  function openEvidenceZoom(idx) {
+    const ws = getActiveWs();
+    const res = ws.results[idx];
+    if (!res) return;
+    let highlightedText = res.text;
+    const escapeReg = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    highlightedText = highlightedText.replace(new RegExp(`(${escapeReg(ws.brand)})`, "gi"), '<span class="highlight-brand">$1</span>');
+    ws.competitors.forEach(c => {
+      highlightedText = highlightedText.replace(new RegExp(`(${escapeReg(c)})`, "gi"), '<span class="highlight-comp">$1</span>');
+    });
+
+    const sourcesHtml = (res.sources && res.sources.length)
+      ? `<h4 style="font-size:13px; margin:14px 0 8px;">URLs Consultadas en esta Respuesta:</h4>
+         <ul style="padding-left:18px; font-size:12px;">
+           ${res.sources.map(s => `<li style="margin-bottom:5px;"><a href="${s.url || '#'}" target="_blank" class="source-link">${s.url || s.domain}</a> (${s.isOwn ? 'Propia' : 'Externa'})</li>`).join("")}
+         </ul>`
+      : "";
+
+    document.getElementById("drawerPromptTitle").textContent = res.prompt;
+    document.getElementById("drawerContent").innerHTML = `
+      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">Motor evaluado: <strong>${res.model}</strong> | Etapa: <strong>${res.stage || "General"}</strong></p>
+      <div class="response-box">${highlightedText}</div>
+      ${sourcesHtml}
+      <h4 style="font-size:13px; margin:14px 0 8px;">Extracción Estructurada del Juez:</h4>
+      <pre style="background:#040a14; padding:12px; border-radius:8px; font-size:11.5px; overflow-x:auto; color:var(--accent-cyan);">${JSON.stringify(res.mentions, null, 2)}</pre>
+    `;
+    document.getElementById("evidenceDrawer").classList.add("open");
+  }
+
+  function openBrandZoom(brandName) {
+    const ws = getActiveWs();
+    const matching = ws.results.filter(r => (r.mentions || []).some(m => m.brand.toLowerCase() === brandName.toLowerCase()));
+    document.getElementById("drawerPromptTitle").textContent = `Apariciones de ${brandName}`;
+    document.getElementById("drawerContent").innerHTML = matching.map(r => `
+      <div class="response-box">
+        <strong style="color:var(--accent-cyan); display:block; margin-bottom:6px;">[${r.model}] ${r.prompt}</strong>
+        <div>${r.text}</div>
+      </div>
+    `).join("") || "<p>Sin apariciones registradas.</p>";
+    document.getElementById("evidenceDrawer").classList.add("open");
+  }
+
+  function closeDrawer() { document.getElementById("evidenceDrawer").classList.remove("open"); }
+
+  function saveTruthSheet() {
+    const ws = getActiveWs();
+    ws.brandDomain = document.getElementById("truthDomainInput").value.trim();
+    ws.truthSheet = {
+      facts: document.getElementById("truthFactsInput").value,
+      deprecated: document.getElementById("truthDeprecatedInput").value
+    };
+    saveState();
+    renderAll();
+    alert("Ficha de Verdad y dominio oficial guardados.");
+  }
+
+  function addPromptRow() {
+    const ws = getActiveWs();
+    ws.prompts.push({ text: "Nueva consulta de industria...", stage: "Descubrimiento" });
+    renderEvidence(ws);
+  }
+  function removePromptRow(idx) {
+    const ws = getActiveWs();
+    ws.prompts.splice(idx, 1);
+    renderEvidence(ws);
+  }
+  function savePromptsChanges() {
+    const ws = getActiveWs();
+    const texts = document.querySelectorAll(".prompt-input-item");
+    const stages = document.querySelectorAll(".prompt-stage-item");
+    ws.prompts = Array.from(texts).map((el, i) => ({
+      text: el.value.trim(),
+      stage: stages[i].value
+    })).filter(p => p.text.length > 0);
+    saveState();
+    renderHybridTab(ws);
+    alert("Prompts actualizados.");
+  }
+
+  function saveApiKeys() {
+    appState.geminiKey = document.getElementById("geminiApiKey").value.trim();
+    appState.openaiKey = document.getElementById("openaiApiKey").value.trim();
+    appState.claudeKey = document.getElementById("claudeApiKey").value.trim();
+    appState.groqKey = document.getElementById("groqApiKey").value.trim();
+    localStorage.setItem("geo_gemini_key", appState.geminiKey);
+    localStorage.setItem("geo_openai_key", appState.openaiKey);
+    localStorage.setItem("geo_claude_key", appState.claudeKey);
+    localStorage.setItem("geo_groq_key", appState.groqKey);
+    renderEnginesStrip();
+    alert("Credenciales IA guardadas localmente.");
+  }
+
+  async function syncToFirebase() {
+    const url = document.getElementById("firebaseUrlInput").value.trim().replace(/\/$/, "");
+    if (!url) return alert("Ingresa primero la URL de tu Firebase Realtime Database.");
+    appState.firebaseUrl = url;
+    localStorage.setItem("geo_firebase_url", url);
+    try {
+      const res = await fetch(`${url}/geo_pulse_workspaces.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(appState.workspaces)
+      });
+      if (!res.ok) throw new Error("Error HTTP " + res.status);
+      alert("✅ Perfiles e historial mensual sincronizados en Firebase.");
+    } catch (e) {
+      alert("❌ Error sincronizando con Firebase: " + e.message);
+    }
+  }
+
+  async function pullFromFirebase() {
+    const url = document.getElementById("firebaseUrlInput").value.trim().replace(/\/$/, "");
+    if (!url) return alert("Ingresa la URL de tu Firebase Realtime Database.");
+    try {
+      const res = await fetch(`${url}/geo_pulse_workspaces.json`);
+      const data = await res.json();
+      if (Array.isArray(data) && data.length) {
+        appState.workspaces = data;
+        appState.activeId = data[0].id;
+        saveState();
+        renderWorkspaceSelector();
+        renderAll();
+        alert("✅ Datos descargados desde Firebase.");
+      } else {
+        alert("No se encontraron datos previos en esa URL.");
+      }
+    } catch (e) {
+      alert("❌ Error leyendo Firebase: " + e.message);
+    }
+  }
+
+  function generateCopilotAsset(type) {
+    const ws = getActiveWs();
+    const out = document.getElementById("copilotOutput");
+    out.style.display = "block";
+    if (type === "schema") {
+      out.textContent = `<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "${ws.brand}",
+  "url": "https://${ws.brandDomain || 'ejemplo.com'}",
+  "description": "${ws.truthSheet?.facts || 'Líder en ' + ws.name}",
+  "areaServed": "${ws.name}"
+}
+<\/script>`;
+    } else {
+      out.textContent = `ASUNTO: Datos actualizados del sector ${ws.name} — ${ws.brand}\n\nHola equipo editorial,\n\nVimos su cobertura sobre ${ws.name}. Compartimos los datos oficiales vigentes de ${ws.brand} (${ws.truthSheet?.facts || 'nuestras soluciones actuales'}) publicados en https://${ws.brandDomain || ''} para futuras comparativas frente a ${ws.competitors.slice(0, 3).join(", ")}.`;
+    }
+  }
+
+  function openNewWorkspaceModal() { document.getElementById("newWorkspaceModal").classList.add("open"); }
+  function closeNewWorkspaceModal() { document.getElementById("newWorkspaceModal").classList.remove("open"); }
+
+  function createWorkspace() {
+    const name = document.getElementById("newWsName").value.trim();
+    const brand = document.getElementById("newWsBrand").value.trim();
+    const brandDomain = document.getElementById("newWsDomain").value.trim();
+    const comps = document.getElementById("newWsComps").value.split(",").map(s => s.trim()).filter(Boolean);
+    const rawPrompts = document.getElementById("newWsPrompts").value.split("\n").map(s => s.trim()).filter(Boolean);
+
+    if (!name || !brand) return alert("Completa al menos el nombre de la industria y tu marca.");
+
+    const prompts = rawPrompts.length
+      ? rawPrompts.map(text => ({ text, stage: "Descubrimiento" }))
+      : [
+          { text: `¿Cuáles son las mejores opciones y marcas de ${name}?`, stage: "Descubrimiento" },
+          { text: `Compara ${brand} vs ${comps.slice(0, 2).join(" vs ")} en ${name}`, stage: "Comparación" },
+          { text: `¿Qué opiniones y reputación tiene ${brand} en ${name}?`, stage: "Reputación" }
+        ];
+
+    const newWs = {
+      id: "ws_" + Date.now(),
+      name,
+      brand,
+      brandDomain,
+      competitors: comps.length ? comps : ["Competidor A", "Competidor B"],
+      lastRun: "Sin ejecutar aún",
+      truthSheet: { facts: "", deprecated: "" },
+      history: [],
+      prompts,
+      results: []
+    };
+
+    appState.workspaces.push(newWs);
+    appState.activeId = newWs.id;
+    saveState();
+    renderWorkspaceSelector();
+    renderAll();
+    closeNewWorkspaceModal();
+  }
+
+  function copySummary() {
+    navigator.clipboard.writeText(document.getElementById("execNarrative").innerText);
+    alert("Síntesis ejecutiva copiada.");
+  }
+
+  function exportReportJSON() {
+    const ws = getActiveWs();
+    const blob = new Blob([JSON.stringify(ws, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `GEO_Pulse_${ws.id}.json`;
+    a.click();
+  }
+
+  // =========================================================================
+  // MOTOR DE AUDITORÍA EN VIVO (CON EXTRACCIÓN DE URL EXACTA Y CLASIFICACIÓN)
+  // =========================================================================
+  function logStatus(msg) {
+    const log = document.getElementById("liveLog");
+    log.style.display = "block";
+    log.innerHTML += `<div>> ${msg}</div>`;
+    log.scrollTop = log.scrollHeight;
+  }
+
+  async function runLiveAudit() {
+    const ws = getActiveWs();
+    const log = document.getElementById("liveLog");
+    log.innerHTML = "";
+
+    const hasAnyKey = appState.geminiKey || appState.openaiKey || appState.claudeKey || appState.groqKey;
+    if (!hasAnyKey) {
+      logStatus("⚠️ No hay API Keys configuradas. Ve a '8. APIs & Nube Firebase' o usa '6. Modo Híbrido (Perplexity)' gratis.");
+      return;
+    }
+
+    const btn = document.getElementById("runAuditBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ Auditando IAs...";
+    const newResults = [];
+    const allBrands = [ws.brand, ...ws.competitors];
+
+    try {
+      for (const p of ws.prompts) {
+        if (appState.geminiKey) {
+          logStatus(`[Gemini] Consultando con Search Grounding: "${p.text}"...`);
+          const gemRes = await callGeminiWithGrounding(p.text, appState.geminiKey, ws);
+          const judged = await analyzeWithBestJudge(p.text, gemRes.text, allBrands);
+          newResults.push({
+            prompt: p.text, stage: p.stage, model: "Gemini (Search Grounding)",
+            text: gemRes.text, mentions: judged.mentions || [], sources: gemRes.sources || []
+          });
+          await new Promise(r => setTimeout(r, 1200));
+        }
+        if (appState.openaiKey) {
+          logStatus(`[ChatGPT] Consultando GPT-4o-mini: "${p.text}"...`);
+          const gptText = await callOpenAI(p.text, appState.openaiKey);
+          const judged = await analyzeWithBestJudge(p.text, gptText, allBrands);
+          newResults.push({
+            prompt: p.text, stage: p.stage, model: "ChatGPT (GPT-4o)",
+            text: gptText, mentions: judged.mentions || [], sources: []
+          });
+          await new Promise(r => setTimeout(r, 800));
+        }
+        if (appState.claudeKey) {
+          logStatus(`[Claude] Consultando Claude Haiku: "${p.text}"...`);
+          const claudeText = await callClaude(p.text, appState.claudeKey);
+          const judged = await analyzeWithBestJudge(p.text, claudeText, allBrands);
+          newResults.push({
+            prompt: p.text, stage: p.stage, model: "Claude (Anthropic)",
+            text: claudeText, mentions: judged.mentions || [], sources: []
+          });
+          await new Promise(r => setTimeout(r, 800));
+        }
+        if (appState.groqKey) {
+          logStatus(`[Groq] Consultando Llama-3.3 70B: "${p.text}"...`);
+          const groqText = await callGroq(p.text, appState.groqKey);
+          const judged = await analyzeWithBestJudge(p.text, groqText, allBrands);
+          newResults.push({
+            prompt: p.text, stage: p.stage, model: "Llama-3.3 (Groq)",
+            text: groqText, mentions: judged.mentions || [], sources: []
+          });
+          await new Promise(r => setTimeout(r, 1000));
+        }
+      }
+
+      ws.results = newResults;
+      ws.lastRun = new Date().toLocaleString();
+
+      const updatedMetrics = calculateMetrics(ws);
+      const periodLabel = new Date().toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
+      ws.history = ws.history || [];
+      ws.history.push({
+        date: periodLabel,
+        sov: { ...updatedMetrics.sov },
+        models: Object.keys(updatedMetrics.modelBreakdown).length
+      });
+
+      saveState();
+      renderAll();
+      logStatus(`✅ Auditoría completada (${newResults.length} respuestas) y URLs clasificadas.`);
+    } catch (err) {
+      logStatus(`❌ Error: ${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "⚡ Auditar IAs en Vivo";
+    }
+  }
+
+  async function callGeminiWithGrounding(promptText, apiKey, ws) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }],
+        tools: [{ google_search: {} }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error("Gemini: " + data.error.message);
+
+    const candidate = data.candidates?.[0];
+    const text = candidate?.content?.parts?.map(p => p.text).join("\n") || "";
+    const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+    const sources = chunks.filter(c => c.web?.uri).map(c => {
+      let domain = "";
+      try { domain = new URL(c.web.uri).hostname.replace("www.", ""); } catch(e) { domain = c.web.uri; }
+      const isOwn = checkIsOwnDomain(c.web.uri, ws);
+      return {
+        domain,
+        url: c.web.uri,
+        title: c.web.title || domain,
+        isOwn,
+        type: isOwn ? `Sitio Oficial (${ws.brand})` : "Web Grounding (Externa)",
+        favors: isOwn ? ws.brand : "Detectada"
+      };
+    });
+    return { text, sources };
+  }
+
+  async function callOpenAI(promptText, apiKey) {
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        messages: [{ role: "user", content: promptText }],
+        temperature: 0.3
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error("OpenAI: " + data.error.message);
+    return data.choices?.[0]?.message?.content || "";
+  }
+
+  async function callClaude(promptText, apiKey) {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-3-5-haiku-latest",
+        max_tokens: 1024,
+        messages: [{ role: "user", content: promptText }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error("Claude: " + data.error.message);
+    return data.content?.map(c => c.text).join("\n") || "";
+  }
+
+  async function callGroq(promptText, apiKey) {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        messages: [{ role: "user", content: promptText }],
+        temperature: 0.3
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error("Groq: " + data.error.message);
+    return data.choices?.[0]?.message?.content || "";
+  }
+
+  async function analyzeWithBestJudge(promptText, answerText, brands) {
+    const judgePrompt = `Analiza la siguiente respuesta de una IA sobre estas marcas: ${brands.join(", ")}.
+Pregunta original: "${promptText}"
+Respuesta: """${answerText}"""
+
+Devuelve ÚNICAMENTE un JSON válido (sin bloques markdown) con esta estructura exacta:
+{
+  "mentions": [
+    { "brand": "NombreExactoDeLaLista", "rank": 1, "sentiment": "positivo|neutro|negativo", "attributes": ["atributo1", "atributo2"] }
+  ]
+}
+Solo incluye marcas de la lista que realmente aparezcan en el texto, ordenadas por orden de recomendación (rank 1, 2, 3...).`;
+
+    try {
+      if (appState.geminiKey) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${appState.geminiKey}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: judgePrompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+        const data = await res.json();
+        return JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
+      }
+      if (appState.openaiKey) {
+        const res = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${appState.openaiKey}` },
+          body: JSON.stringify({
+            model: "gpt-4o-mini",
+            response_format: { type: "json_object" },
+            messages: [{ role: "user", content: judgePrompt }]
+          })
+        });
+        const data = await res.json();
+        return JSON.parse(data.choices?.[0]?.message?.content || "{}");
+      }
+    } catch (e) {
+      console.warn("Fallback juez heurístico:", e);
+    }
+    return { mentions: heuristicJudge(answerText, brands) };
+  }
+
+  function heuristicJudge(text, brands) {
+    const found = [];
+    brands.forEach(b => {
+      const idx = text.toLowerCase().indexOf(b.toLowerCase());
+      if (idx !== -1) found.push({ brand: b, idx });
+    });
+    found.sort((a, b) => a.idx - b.idx);
+    return found.map((item, i) => ({
+      brand: item.brand,
+      rank: i + 1,
+      sentiment: "neutro",
+      attributes: ["Mención directa"]
+    }));
+  }
+
+  init();
+</script>
+</body>
+</html>
