@@ -849,7 +849,7 @@
     <section id="view-settings" class="view-section">
       <div class="didactic-box">
         <strong>🎓 Arquitectura Abierta (APIs Gratuitas + BYOK + Nube Firebase)</strong>
-        Todas las credenciales se guardan localmente en tu navegador. Si añades la URL de tu base de datos gratuita de <b>Firebase Realtime Database</b>, podrás sincronizar tus perfiles e historial mensual en la nube con un clic.
+        Todas las credenciales se guardan localmente en tu navegador. Admite tanto llaves nuevas de Google AI Studio (<code>AQ....</code>) como llaves clásicas (<code>AIzaSy...</code>).
       </div>
 
       <div class="grid-2">
@@ -858,8 +858,8 @@
 
           <div class="form-group">
             <label>1. Google AI Studio — Gemini + Search Grounding (GRATIS)</label>
-            <input type="password" id="geminiApiKey" placeholder="AIzaSy..." />
-            <small style="color:var(--text-secondary); font-size:11px;">Obtenla gratis en <b>aistudio.google.com</b> (usa respaldo automático de modelo).</small>
+            <input type="password" id="geminiApiKey" placeholder="AQ.... o AIzaSy..." />
+            <small style="color:var(--text-secondary); font-size:11px;">Obtenla gratis en <b>aistudio.google.com</b> (detecta automáticamente formato AQ. y AIzaSy).</small>
           </div>
 
           <div class="form-group">
@@ -1682,7 +1682,7 @@
   }
 
   // =========================================================================
-  // MODALES, FIREBASE Y AUDITORÍA EN VIVO CON FALLBACK AUTOMÁTICO DE MODELO
+  // MODALES, FIREBASE Y GESTIÓN DE PERFILES
   // =========================================================================
   let tempComps = [];
   function openEditBrandsModal() {
@@ -1928,13 +1928,26 @@
   }
 
   // =========================================================================
-  // MOTOR DE AUDITORÍA EN VIVO CON FALLBACK AUTOMÁTICO DE MODELOS GEMINI
+  // MOTOR DE AUDITORÍA EN VIVO (SOPORTE NATIVO PARA LLAVES AQ. Y AIzaSy)
   // =========================================================================
   function logStatus(msg) {
     const log = document.getElementById("liveLog");
     log.style.display = "block";
     log.innerHTML += `<div>> ${msg}</div>`;
     log.scrollTop = log.scrollHeight;
+  }
+
+  function getGeminiUrls(modelName, apiKey) {
+    const isVertexExpress = apiKey.trim().startsWith("AQ.");
+    if (isVertexExpress) {
+      return [
+        `https://aiplatform.googleapis.com/v1/publishers/google/models/${modelName}:generateContent?key=${apiKey}`,
+        `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${modelName}:generateContent?key=${apiKey}`
+      ];
+    }
+    return [
+      `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`
+    ];
   }
 
   async function runLiveAudit() {
@@ -1948,7 +1961,6 @@
       return;
     }
 
-    // Asegurar que se usen los inputs actuales de prompts si el usuario olvidó dar clic en Guardar
     const promptInputs = document.querySelectorAll(".prompt-input-item");
     const stageInputs = document.querySelectorAll(".prompt-stage-item");
     if (promptInputs.length > 0) {
@@ -2034,56 +2046,56 @@
 
   async function callGeminiWithGrounding(promptText, apiKey, ws) {
     const attempts = [
+      { model: "gemini-2.5-flash", useSearch: true, label: "Gemini 2.5 (Search Grounding)" },
       { model: "gemini-2.0-flash", useSearch: true, label: "Gemini 2.0 (Search Grounding)" },
-      { model: "gemini-2.0-flash", useSearch: false, label: "Gemini 2.0 Flash" },
-      { model: "gemini-1.5-flash", useSearch: false, label: "Gemini 1.5 Flash" }
+      { model: "gemini-2.5-flash", useSearch: false, label: "Gemini 2.5 Flash" },
+      { model: "gemini-2.0-flash", useSearch: false, label: "Gemini 2.0 Flash" }
     ];
 
     let lastErr = "";
     for (const cfg of attempts) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${apiKey}`;
-      const payload = { contents: [{ parts: [{ text: promptText }] }] };
-      if (cfg.useSearch) payload.tools = [{ google_search: {} }];
+      const candidateUrls = getGeminiUrls(cfg.model, apiKey);
+      for (const url of candidateUrls) {
+        const payload = { contents: [{ role: "user", parts: [{ text: promptText }] }] };
+        if (cfg.useSearch) payload.tools = [{ google_search: {} }];
 
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
 
-      if (res.status === 404) {
-        lastErr = `404 en ${cfg.model}`;
-        continue;
-      }
+        if (res.status === 404) {
+          lastErr = `404 en ${cfg.model}`;
+          continue;
+        }
 
-      const data = await res.json();
-      if (data.error) {
-        if (cfg.useSearch) {
+        const data = await res.json();
+        if (data.error) {
           lastErr = data.error.message;
           continue;
         }
-        throw new Error("Gemini: " + data.error.message);
-      }
 
-      const candidate = data.candidates?.[0];
-      const text = candidate?.content?.parts?.map(p => p.text).join("\n") || "";
-      const chunks = candidate?.groundingMetadata?.groundingChunks || [];
-      const sources = chunks.filter(c => c.web?.uri).map(c => {
-        let domain = "";
-        try { domain = new URL(c.web.uri).hostname.replace("www.", ""); } catch(e) { domain = c.web.uri; }
-        const isOwn = checkIsOwnDomain(c.web.uri, ws);
-        return {
-          domain,
-          url: c.web.uri,
-          title: c.web.title || domain,
-          isOwn,
-          type: isOwn ? `Sitio Oficial (${ws.brand})` : "Web Grounding (Externa)",
-          favors: isOwn ? ws.brand : "Detectada"
-        };
-      });
-      return { text, sources, modelLabel: cfg.label };
+        const candidate = data.candidates?.[0];
+        const text = candidate?.content?.parts?.map(p => p.text).join("\n") || "";
+        const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+        const sources = chunks.filter(c => c.web?.uri).map(c => {
+          let domain = "";
+          try { domain = new URL(c.web.uri).hostname.replace("www.", ""); } catch(e) { domain = c.web.uri; }
+          const isOwn = checkIsOwnDomain(c.web.uri, ws);
+          return {
+            domain,
+            url: c.web.uri,
+            title: c.web.title || domain,
+            isOwn,
+            type: isOwn ? `Sitio Oficial (${ws.brand})` : "Web Grounding (Externa)",
+            favors: isOwn ? ws.brand : "Detectada"
+          };
+        });
+        return { text, sources, modelLabel: cfg.label };
+      }
     }
-    throw new Error("Ningún modelo Gemini respondió (404): " + lastErr);
+    throw new Error("Gemini no respondió: " + lastErr);
   }
 
   async function callOpenAI(promptText, apiKey) {
@@ -2151,21 +2163,26 @@ Solo incluye marcas de la lista que realmente aparezcan en el texto, ordenadas p
 
     try {
       if (appState.geminiKey) {
-        const judgeModels = ["gemini-2.0-flash", "gemini-1.5-flash"];
+        const judgeModels = ["gemini-2.5-flash", "gemini-2.0-flash"];
         for (const jm of judgeModels) {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${jm}:generateContent?key=${appState.geminiKey}`;
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: judgePrompt }] }],
-              generationConfig: { responseMimeType: "application/json" }
-            })
-          });
-          if (res.status === 404) continue;
-          const data = await res.json();
-          const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (rawJson) return JSON.parse(rawJson);
+          const candidateUrls = getGeminiUrls(jm, appState.geminiKey);
+          for (const url of candidateUrls) {
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ role: "user", parts: [{ text: judgePrompt }] }],
+                generationConfig: { responseMimeType: "application/json" }
+              })
+            });
+            if (res.status === 404) continue;
+            const data = await res.json();
+            const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (rawJson) {
+              const cleaned = rawJson.replace(/```json/gi, "").replace(/```/g, "").trim();
+              return JSON.parse(cleaned);
+            }
+          }
         }
       }
       if (appState.openaiKey) {
