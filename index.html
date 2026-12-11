@@ -849,7 +849,7 @@
     <section id="view-settings" class="view-section">
       <div class="didactic-box">
         <strong>🎓 Arquitectura Abierta (APIs Gratuitas + BYOK + Nube Firebase)</strong>
-        Todas las credenciales se guardan localmente en tu navegador. Envía la clave de Google AI Studio mediante encabezado seguro <code>x-goog-api-key</code> compatible con formatos <code>AQ....</code> y <code>AIzaSy...</code>.
+        Todas las credenciales se guardan localmente en tu navegador. Detecta automáticamente llaves <code>AQ....</code> (Vertex AI Express) y <code>AIzaSy...</code> (Google AI Studio) enviándolas en el encabezado <code>x-goog-api-key</code>.
       </div>
 
       <div class="grid-2">
@@ -857,9 +857,9 @@
           <div class="card-title">Credenciales de los Motores de IA</div>
 
           <div class="form-group">
-            <label>1. Google AI Studio — Gemini + Search Grounding (GRATIS)</label>
+            <label>1. Google AI Studio / Vertex Express — Gemini (GRATIS)</label>
             <input type="password" id="geminiApiKey" placeholder="AQ.... o AIzaSy..." />
-            <small style="color:var(--text-secondary); font-size:11px;">Obtenla gratis en <b>aistudio.google.com</b> (prueba automáticamente Gemini 2.5 Flash y 2.0 Flash).</small>
+            <small style="color:var(--text-secondary); font-size:11px;">Obtenla gratis en <b>aistudio.google.com</b> (soporte nativo para claves AQ. y AIzaSy).</small>
           </div>
 
           <div class="form-group">
@@ -1928,7 +1928,7 @@
   }
 
   // =========================================================================
-  // MOTOR DE AUDITORÍA EN VIVO (HEADER x-goog-api-key + FALLBACK DE MODELOS)
+  // MOTOR DE AUDITORÍA EN VIVO (HEADER x-goog-api-key + DETECCIÓN AQ. / AIzaSy)
   // =========================================================================
   function logStatus(msg) {
     const log = document.getElementById("liveLog");
@@ -1938,9 +1938,15 @@
   }
 
   function getGeminiUrls(modelName) {
+    const key = (appState.geminiKey || "").trim();
+    if (key.startsWith("AQ.")) {
+      return [
+        `https://aiplatform.googleapis.com/v1/publishers/google/models/${modelName}:generateContent`,
+        `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${modelName}:generateContent`
+      ];
+    }
     return [
-      `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`,
-      `https://generativelanguage.googleapis.com/v1/models/${modelName}:generateContent`
+      `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`
     ];
   }
 
