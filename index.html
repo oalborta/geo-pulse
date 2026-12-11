@@ -849,7 +849,7 @@
     <section id="view-settings" class="view-section">
       <div class="didactic-box">
         <strong>🎓 Arquitectura Abierta (APIs Gratuitas + BYOK + Nube Firebase)</strong>
-        Todas las credenciales se guardan localmente en tu navegador. Admite tanto llaves nuevas de Google AI Studio (<code>AQ....</code>) como llaves clásicas (<code>AIzaSy...</code>).
+        Todas las credenciales se guardan localmente en tu navegador. Envía la clave de Google AI Studio mediante encabezado seguro <code>x-goog-api-key</code> compatible con formatos <code>AQ....</code> y <code>AIzaSy...</code>.
       </div>
 
       <div class="grid-2">
@@ -859,7 +859,7 @@
           <div class="form-group">
             <label>1. Google AI Studio — Gemini + Search Grounding (GRATIS)</label>
             <input type="password" id="geminiApiKey" placeholder="AQ.... o AIzaSy..." />
-            <small style="color:var(--text-secondary); font-size:11px;">Obtenla gratis en <b>aistudio.google.com</b> (detecta automáticamente formato AQ. y AIzaSy).</small>
+            <small style="color:var(--text-secondary); font-size:11px;">Obtenla gratis en <b>aistudio.google.com</b> (prueba automáticamente Gemini 2.5 Flash y 2.0 Flash).</small>
           </div>
 
           <div class="form-group">
@@ -1928,7 +1928,7 @@
   }
 
   // =========================================================================
-  // MOTOR DE AUDITORÍA EN VIVO (SOPORTE NATIVO PARA LLAVES AQ. Y AIzaSy)
+  // MOTOR DE AUDITORÍA EN VIVO (HEADER x-goog-api-key + FALLBACK DE MODELOS)
   // =========================================================================
   function logStatus(msg) {
     const log = document.getElementById("liveLog");
@@ -1937,16 +1937,10 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  function getGeminiUrls(modelName, apiKey) {
-    const isVertexExpress = apiKey.trim().startsWith("AQ.");
-    if (isVertexExpress) {
-      return [
-        `https://aiplatform.googleapis.com/v1/publishers/google/models/${modelName}:generateContent?key=${apiKey}`,
-        `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${modelName}:generateContent?key=${apiKey}`
-      ];
-    }
+  function getGeminiUrls(modelName) {
     return [
-      `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`
+      `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`,
+      `https://generativelanguage.googleapis.com/v1/models/${modelName}:generateContent`
     ];
   }
 
@@ -2047,21 +2041,23 @@
   async function callGeminiWithGrounding(promptText, apiKey, ws) {
     const attempts = [
       { model: "gemini-2.5-flash", useSearch: true, label: "Gemini 2.5 (Search Grounding)" },
-      { model: "gemini-2.0-flash", useSearch: true, label: "Gemini 2.0 (Search Grounding)" },
       { model: "gemini-2.5-flash", useSearch: false, label: "Gemini 2.5 Flash" },
+      { model: "gemini-2.5-flash-lite", useSearch: false, label: "Gemini 2.5 Flash-Lite" },
       { model: "gemini-2.0-flash", useSearch: false, label: "Gemini 2.0 Flash" }
     ];
 
     let lastErr = "";
     for (const cfg of attempts) {
-      const candidateUrls = getGeminiUrls(cfg.model, apiKey);
-      for (const url of candidateUrls) {
+      for (const url of getGeminiUrls(cfg.model)) {
         const payload = { contents: [{ role: "user", parts: [{ text: promptText }] }] };
         if (cfg.useSearch) payload.tools = [{ google_search: {} }];
 
         const res = await fetch(url, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey.trim()
+          },
           body: JSON.stringify(payload)
         });
 
@@ -2072,7 +2068,7 @@
 
         const data = await res.json();
         if (data.error) {
-          lastErr = data.error.message;
+          lastErr = `${cfg.model}: ${data.error.message}`;
           continue;
         }
 
@@ -2163,13 +2159,15 @@ Solo incluye marcas de la lista que realmente aparezcan en el texto, ordenadas p
 
     try {
       if (appState.geminiKey) {
-        const judgeModels = ["gemini-2.5-flash", "gemini-2.0-flash"];
+        const judgeModels = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
         for (const jm of judgeModels) {
-          const candidateUrls = getGeminiUrls(jm, appState.geminiKey);
-          for (const url of candidateUrls) {
+          for (const url of getGeminiUrls(jm)) {
             const res = await fetch(url, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": appState.geminiKey.trim()
+              },
               body: JSON.stringify({
                 contents: [{ role: "user", parts: [{ text: judgePrompt }] }],
                 generationConfig: { responseMimeType: "application/json" }
